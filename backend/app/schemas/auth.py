@@ -1,0 +1,22 @@
+"""Bodies of the authentication endpoints."""
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+# The upper bound stops very large inputs from tying up the password hasher.
+MIN_PASSWORD_LENGTH = 8
+MAX_PASSWORD_LENGTH = 128
+
+
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)
+
+
+class UserResponse(BaseModel):
+    """A user as clients see one: never the password hash."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: str
+    role: str
