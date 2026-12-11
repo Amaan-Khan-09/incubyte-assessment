@@ -56,6 +56,25 @@ class EventRepository:
         )
         return self._session.scalar(statement)
 
+    def take_seats(self, event_id: int, seats: int, now: datetime) -> Event | None:
+        """Reduce seats in one statement, so concurrent bookings cannot oversell.
+
+        Returns None, changing nothing, if there is no live event, it has started
+        at `now`, or it has fewer than `seats` left.
+        """
+        statement = (
+            update(Event)
+            .where(
+                Event.id == event_id,
+                Event.deleted_at.is_(None),
+                Event.starts_at > now,
+                Event.seats_available >= seats,
+            )
+            .values(seats_available=Event.seats_available - seats)
+            .returning(Event)
+        )
+        return self._session.scalar(statement)
+
     def find_upcoming(self, now: datetime, filters: EventSearch | None = None) -> list[Event]:
         """Events that have not started at `now` and match, soonest first."""
         query = (

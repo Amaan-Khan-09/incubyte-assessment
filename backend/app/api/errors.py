@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.repositories.events import DuplicateEventCode
+from app.services.bookings import EventStarted, NotEnoughSeats
 from app.services.events import (
     EventNotFound,
     EventNotInFuture,
@@ -29,6 +30,7 @@ RULE_ERRORS: dict[type[Exception], tuple[int, str]] = {
     EventNotInFuture: (422, "The event must start in the future."),
     InvalidPriceRange: (422, "The minimum price is higher than the maximum price."),
     InvalidDateRange: (422, "The start date is after the end date."),
+    EventStarted: (409, "This event has already started."),
 }
 
 
@@ -36,6 +38,18 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, validation_error_without_input)
     for error_type, (status_code, message) in RULE_ERRORS.items():
         app.add_exception_handler(error_type, _responder(status_code, message))
+    app.add_exception_handler(NotEnoughSeats, not_enough_seats)
+
+
+def not_enough_seats(_: Request, error: NotEnoughSeats) -> JSONResponse:
+    """Says how many seats are left, so the person can ask for fewer."""
+    if error.seats_left == 0:
+        message = "This event is sold out."
+    elif error.seats_left == 1:
+        message = "Only 1 seat is left."
+    else:
+        message = f"Only {error.seats_left} seats are left."
+    return JSONResponse(status_code=409, content={"detail": message})
 
 
 def _responder(status_code: int, message: str):

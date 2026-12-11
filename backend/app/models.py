@@ -2,8 +2,8 @@
 
 from datetime import datetime
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, String, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -11,6 +11,9 @@ ROLE_USER = "user"
 ROLE_ADMIN = "admin"
 
 CATEGORIES = ("concert", "conference", "sports", "theatre", "other")
+
+BOOKING_CONFIRMED = "confirmed"
+BOOKING_CANCELLED = "cancelled"
 
 
 class User(Base):
@@ -50,3 +53,27 @@ class Event(Base):
     seats_available: Mapped[int]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Booking(Base):
+    """Tickets one user holds for one event.
+
+    `total_price_paise` is fixed when booked, so later price changes do not affect it.
+    """
+
+    __tablename__ = "bookings"
+    __table_args__ = (
+        CheckConstraint("tickets >= 1", name="tickets"),
+        CheckConstraint("total_price_paise >= 0", name="total_price_paise"),
+        CheckConstraint("status IN ('confirmed', 'cancelled')", name="status"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True)
+    tickets: Mapped[int]
+    total_price_paise: Mapped[int] = mapped_column(BigInteger)
+    booked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    status: Mapped[str] = mapped_column(String(10), default=BOOKING_CONFIRMED)
+
+    event: Mapped[Event] = relationship(lazy="joined")

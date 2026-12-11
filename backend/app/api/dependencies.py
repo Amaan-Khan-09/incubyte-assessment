@@ -12,6 +12,7 @@ from app.models import ROLE_ADMIN, User
 from app.repositories.users import UserRepository
 from app.security.tokens import InvalidToken, read_access_token
 from app.services.auth import AuthService
+from app.services.bookings import BookingService
 from app.services.events import EventService
 
 
@@ -43,6 +44,12 @@ def get_event_service(session: SessionDependency) -> EventService:
 
 
 EventServiceDependency = Annotated[EventService, Depends(get_event_service)]
+
+def get_booking_service(session: SessionDependency) -> BookingService:
+    return BookingService(session)
+
+
+BookingServiceDependency = Annotated[BookingService, Depends(get_booking_service)]
 
 # auto_error=False so that every failure gets the same 401 below.
 _bearer = HTTPBearer(auto_error=False)
