@@ -1,7 +1,7 @@
 # Event Ticket Booking System
 
 A full-stack event ticket booking application: FastAPI and PostgreSQL backend,
-React and Tailwind frontend. Work in progress: registration and login work end to end.
+React and Tailwind frontend. Work in progress: login, event management and search work end to end; booking is next.
 
 ## Backend setup
 
@@ -38,14 +38,32 @@ npm run build     # type check and production build in dist/
 
 ## API so far
 
+Every event route needs a token; those marked *admin* need an administrator.
+
 | Method and path | Body | Success | Errors |
 |---|---|---|---|
 | `POST /api/auth/register` | `email`, `password` (8-128) | 201, the user | 409 email taken, 422 invalid |
 | `POST /api/auth/login` | `email`, `password` | 200, token and user | 401 wrong details, 422 invalid |
+| `GET /api/events` | | 200, upcoming events, soonest first | |
+| `GET /api/events/search` | query: `name`, `venue`, `category`, `date_from`, `date_to`, `min_price`, `max_price` | 200, matching upcoming events | 422 invalid filter or range |
+| `POST /api/events` (*admin*) | `code`, `name`, `venue`, `category`, `starts_at`, `price`, `seats_available` | 201, the event | 409 code in use, 422 invalid |
+| `PUT /api/events/{id}` (*admin*) | all of the above except `seats_available` | 200, the event | 404, 409, 422 |
+| `DELETE /api/events/{id}` (*admin*) | | 204 | 404 |
+| `POST /api/events/{id}/add-seats` (*admin*) | `seats` | 200, the event | 404, 422 |
 | `GET /api/health` | | 200 | |
 
 Protected routes expect `Authorization: Bearer <token>`: 401 without a valid
 token, 403 when an administrator is required.
+
+### Event rules
+
+- `category` is one of `concert`, `conference`, `sports`, `theatre`, `other`.
+- `code` ignores case and surrounding spaces. A deleted event keeps its code.
+- `starts_at`, `date_from` and `date_to` are ISO 8601 with a time zone. Times are returned in UTC.
+- New or changed start times must be in the future, and no later than 2100.
+- `price` is in rupees with up to two decimals, stored as whole paise.
+- Search filters combine with AND, ranges include both ends, and name and venue match partially.
+- Deleting hides an event and keeps its record.
 
 ## Tests
 
