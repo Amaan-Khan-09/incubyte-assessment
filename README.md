@@ -1,7 +1,8 @@
 # Event Ticket Booking System
 
 A full-stack event ticket booking application: FastAPI and PostgreSQL backend,
-React and Tailwind frontend. Work in progress: login, event management and search work end to end; booking is next.
+React and Tailwind frontend. People register, search upcoming events, book
+tickets and cancel their own bookings. Administrators manage events and seats.
 
 ## Backend setup
 
@@ -36,9 +37,9 @@ npm run coverage  # tests with a coverage report
 npm run build     # type check and production build in dist/
 ```
 
-## API so far
+## API
 
-Every event route needs a token; those marked *admin* need an administrator.
+Every event and booking route needs a token; those marked *admin* need an administrator.
 
 | Method and path | Body | Success | Errors |
 |---|---|---|---|
@@ -48,8 +49,11 @@ Every event route needs a token; those marked *admin* need an administrator.
 | `GET /api/events/search` | query: `name`, `venue`, `category`, `date_from`, `date_to`, `min_price`, `max_price` | 200, matching upcoming events | 422 invalid filter or range |
 | `POST /api/events` (*admin*) | `code`, `name`, `venue`, `category`, `starts_at`, `price`, `seats_available` | 201, the event | 409 code in use, 422 invalid |
 | `PUT /api/events/{id}` (*admin*) | all of the above except `seats_available` | 200, the event | 404, 409, 422 |
-| `DELETE /api/events/{id}` (*admin*) | | 204 | 404 |
+| `DELETE /api/events/{id}` (*admin*) | | 204 | 404, 409 has confirmed bookings |
 | `POST /api/events/{id}/add-seats` (*admin*) | `seats` | 200, the event | 404, 422 |
+| `POST /api/events/{id}/book` | `tickets` | 201, the booking | 404, 409 started or too few seats, 422 invalid |
+| `GET /api/bookings/me` | | 200, your bookings, newest first | |
+| `POST /api/bookings/{id}/cancel` | | 200, the booking | 403 not yours, 404, 409 started or already cancelled |
 | `GET /api/health` | | 200 | |
 
 Protected routes expect `Authorization: Bearer <token>`: 401 without a valid
@@ -63,7 +67,17 @@ token, 403 when an administrator is required.
 - New or changed start times must be in the future, and no later than 2100.
 - `price` is in rupees with up to two decimals, stored as whole paise.
 - Search filters combine with AND, ranges include both ends, and name and venue match partially.
-- Deleting hides an event and keeps its record.
+- Deleting hides an event and keeps its record. An event with confirmed bookings cannot be deleted.
+
+### Booking rules
+
+- `tickets` is a whole number of at least 1 and no more than the seats left.
+- An event has started at its exact start time. From then on it cannot be booked
+  and its bookings cannot be cancelled.
+- A booking's total is the ticket price at the time of booking times the number of tickets.
+- Only the person who made a booking can cancel it, once, which returns its seats.
+- Seats change in the same transaction as the booking, using conditional
+  updates, so simultaneous requests cannot oversell or return seats twice.
 
 ## Tests
 
