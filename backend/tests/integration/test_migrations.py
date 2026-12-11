@@ -21,3 +21,7 @@ def test_migrations_can_be_rolled_back_and_reapplied(session_factory, alembic_co
 
     command.upgrade(alembic_config, "head")
     assert "users" in table_names(session_factory)
+
+
+def test_migrations_create_the_bookings_table(session_factory):
+    assert "bookings" in table_names(session_factory)
