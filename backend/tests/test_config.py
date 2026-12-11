@@ -75,3 +75,17 @@ def test_does_not_leak_a_rejected_database_password_in_the_error(monkeypatch):
         load_settings()
 
     assert "hunter2" not in str(error.value)
+
+
+def test_access_tokens_last_60_minutes_unless_configured(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", JWT_SECRET)
+    monkeypatch.delenv("ACCESS_TOKEN_MINUTES", raising=False)
+    assert load_settings().access_token_minutes == 60
+
+    monkeypatch.setenv("ACCESS_TOKEN_MINUTES", "15")
+    assert load_settings().access_token_minutes == 15
+
+    monkeypatch.setenv("ACCESS_TOKEN_MINUTES", "0")
+    with pytest.raises(ValidationError):
+        load_settings()
