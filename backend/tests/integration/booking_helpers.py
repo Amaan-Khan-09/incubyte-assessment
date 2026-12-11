@@ -19,3 +19,7 @@ def seats_left(db_session, event_id) -> int:
 def booking_count(db_session, status: str = "confirmed") -> int:
     db_session.rollback()
     return db_session.scalar(text("SELECT count(*) FROM bookings WHERE status = :status"), {"status": status})
+
+
+def cancel(client, headers, booking_id):
+    return client.post(f"/api/bookings/{booking_id}/cancel", headers=headers)
