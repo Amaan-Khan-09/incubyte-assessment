@@ -30,3 +30,10 @@ export function formatSeats(seats: number): string {
 export function categoryLabel(category: Category): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
 }
+
+/** The value a datetime-local input needs: local time without a zone. */
+export function toLocalInput(iso: string): string {
+  const date = new Date(iso);
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}T${two(date.getHours())}:${two(date.getMinutes())}`;
+}
