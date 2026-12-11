@@ -1,7 +1,7 @@
 # Event Ticket Booking System
 
 A full-stack event ticket booking application: FastAPI and PostgreSQL backend,
-React and Tailwind frontend. Work in progress: authentication is complete.
+React and Tailwind frontend. Work in progress: registration and login work end to end.
 
 ## Backend setup
 
@@ -23,6 +23,18 @@ $pg = 'C:\Program Files\PostgreSQL\17\bin'
 ```
 
 Health check: <http://127.0.0.1:8000/api/health>. Interactive API docs: <http://127.0.0.1:8000/docs>.
+
+## Frontend setup
+
+Requires Node.js 22.22 or later. Start the backend first, then from `frontend/`:
+
+```powershell
+npm ci
+npm run dev       # http://localhost:5173, forwards /api to http://127.0.0.1:8000
+npm test          # component and unit tests
+npm run coverage  # tests with a coverage report
+npm run build     # type check and production build in dist/
+```
 
 ## API so far
 

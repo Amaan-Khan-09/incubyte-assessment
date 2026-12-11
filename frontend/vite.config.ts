@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     // In development the browser calls /api on this origin, so no CORS is needed.
-    proxy: { "/api": "http://127.0.0.1:8000" },
+    proxy: { "/api": process.env.API_PROXY_TARGET ?? "http://127.0.0.1:8000" },
   },
   test: {
     environment: "jsdom",
