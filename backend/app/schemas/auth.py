@@ -12,6 +12,13 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)
 
 
+class LoginRequest(BaseModel):
+    """No format rules here, so a failed login reveals nothing about accounts."""
+
+    email: str = Field(max_length=320)
+    password: str = Field(max_length=MAX_PASSWORD_LENGTH)
+
+
 class UserResponse(BaseModel):
     """A user as clients see one: never the password hash."""
 
@@ -20,3 +27,9 @@ class UserResponse(BaseModel):
     id: int
     email: str
     role: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
