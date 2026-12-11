@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useResource } from "../api/useResource";
 import { useAuth } from "../auth/AuthContext";
 import { Button } from "../components/Button";
 import { AdminActions } from "../components/events/AdminActions";
@@ -7,13 +8,14 @@ import { BookTickets } from "../components/events/BookTickets";
 import { EventCard } from "../components/events/EventCard";
 import { EventForm } from "../components/events/EventForm";
 import { SearchForm } from "../components/events/SearchForm";
+import { LoadError } from "../components/LoadError";
 import { eventsPath, type Filters } from "../events/search";
-import { useEvents } from "../events/useEvents";
+import type { EventItem } from "../events/types";
 
 export function HomePage() {
   const { user, api } = useAuth();
   const [path, setPath] = useState("/api/events");
-  const { events, error, reload } = useEvents(path);
+  const { data: events, error, reload } = useResource<EventItem[]>(path);
   // The id of the event being edited, "new" while adding, or null.
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const isAdmin = user?.role === "admin";
@@ -47,12 +49,7 @@ export function HomePage() {
       )}
       <SearchForm onSearch={search} />
       {error ? (
-        <div role="alert" className="mt-6 rounded-2xl border border-danger/50 bg-danger/10 p-6">
-          <p className="text-danger">{error}</p>
-          <button type="button" onClick={reload} className="mt-3 cursor-pointer font-semibold underline">
-            Try again
-          </button>
-        </div>
+        <LoadError message={error} onRetry={reload} />
       ) : !events ? (
         <p className="mt-6 text-muted">Loading events…</p>
       ) : events.length === 0 ? (

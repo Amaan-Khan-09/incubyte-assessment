@@ -4,7 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 
 import { categoryLabel, toLocalInput } from "../../events/format";
 import { CATEGORIES, type EventItem } from "../../events/types";
-import { useAction } from "../../events/useAction";
+import { useAction } from "../../api/useAction";
 import { Button } from "../Button";
 import { ErrorNote } from "../ErrorNote";
 import { Field, SelectField } from "../Field";

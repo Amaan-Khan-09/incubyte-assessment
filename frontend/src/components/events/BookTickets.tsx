@@ -7,7 +7,7 @@ import { useAuth } from "../../auth/AuthContext";
 import type { Booking } from "../../bookings/types";
 import { formatPrice, formatTickets } from "../../events/format";
 import type { EventItem } from "../../events/types";
-import { useAction } from "../../events/useAction";
+import { useAction } from "../../api/useAction";
 import { useHasStarted } from "../../events/useHasStarted";
 import { Button } from "../Button";
 import { ErrorNote } from "../ErrorNote";

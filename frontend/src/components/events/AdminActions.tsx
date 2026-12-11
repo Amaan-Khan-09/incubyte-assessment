@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-import { useAction } from "../../events/useAction";
+import { useAction } from "../../api/useAction";
 import { Button } from "../Button";
 import { ErrorNote } from "../ErrorNote";
 import { Field } from "../Field";
