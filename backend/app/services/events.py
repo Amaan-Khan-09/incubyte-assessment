@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from sqlalchemy.orm import Session
 
 from app.models import Event
+from app.repositories.bookings import BookingRepository
 from app.repositories.events import EventRepository
 from app.schemas.events import MAX_SEATS, EventCreate, EventDetails, EventSearch
 
@@ -15,6 +16,10 @@ class EventNotFound(Exception):
 
 class EventNotInFuture(Exception):
     """A new or changed start time has already passed."""
+
+
+class EventHasBookings(Exception):
+    """An event with confirmed bookings cannot be deleted."""
 
 
 class SeatLimitExceeded(Exception):
@@ -33,6 +38,7 @@ class EventService:
     def __init__(self, session: Session) -> None:
         self._session = session
         self._events = EventRepository(session)
+        self._bookings = BookingRepository(session)
 
     def create(self, details: EventCreate) -> Event:
         """Add an event, or raise EventNotInFuture or DuplicateEventCode."""
@@ -54,7 +60,11 @@ class EventService:
 
     def delete(self, event_id: int) -> None:
         """Hide an event. Its history stays and its code stays reserved."""
-        self._lock(event_id).deleted_at = datetime.now(UTC)
+        # The lock makes a booking in progress finish before bookings are checked.
+        event = self._lock(event_id)
+        if self._bookings.has_confirmed(event_id):
+            raise EventHasBookings
+        event.deleted_at = datetime.now(UTC)
         self._session.commit()
 
     def _lock(self, event_id: int) -> Event:

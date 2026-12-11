@@ -21,6 +21,10 @@ class BookingRepository:
     def get(self, booking_id: int) -> Booking | None:
         return self._session.get(Booking, booking_id)
 
+    def has_confirmed(self, event_id: int) -> bool:
+        query = select(Booking.id).where(Booking.event_id == event_id, Booking.status == BOOKING_CONFIRMED)
+        return self._session.scalar(query.limit(1)) is not None
+
     def mark_cancelled(self, booking_id: int) -> bool:
         """Cancel a confirmed booking, in one statement so it happens only once."""
         statement = (
