@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { Button } from "../components/Button";
 import { AdminActions } from "../components/events/AdminActions";
+import { BookTickets } from "../components/events/BookTickets";
 import { EventCard } from "../components/events/EventCard";
 import { EventForm } from "../components/events/EventForm";
 import { SearchForm } from "../components/events/SearchForm";
@@ -73,6 +74,7 @@ export function HomePage() {
               <EventCard
                 key={event.id}
                 event={event}
+                booking={<BookTickets event={event} onChanged={reload} />}
                 actions={
                   isAdmin && (
                     <AdminActions

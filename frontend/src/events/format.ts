@@ -27,6 +27,10 @@ export function formatSeats(seats: number): string {
   return seats === 1 ? "1 seat left" : `${seats.toLocaleString("en-IN")} seats left`;
 }
 
+export function formatTickets(tickets: number): string {
+  return tickets === 1 ? "1 ticket" : `${tickets.toLocaleString("en-IN")} tickets`;
+}
+
 export function categoryLabel(category: Category): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
 }

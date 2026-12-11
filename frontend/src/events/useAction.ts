@@ -6,12 +6,11 @@ export function useAction() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function run(action: () => Promise<unknown>, onSuccess: () => void) {
+  async function run<T>(action: () => Promise<T>, onSuccess: (result: T) => void) {
     setPending(true);
     setError(null);
     try {
-      await action();
-      onSuccess();
+      onSuccess(await action());
     } catch (failure) {
       setError((failure as Error).message);
     } finally {

@@ -5,7 +5,13 @@ import { useId, type ReactNode } from "react";
 import { categoryLabel, formatPrice, formatSeats, formatWhen } from "../../events/format";
 import type { EventItem } from "../../events/types";
 
-export function EventCard({ event, actions }: { event: EventItem; actions?: ReactNode }) {
+interface EventCardProps {
+  event: EventItem;
+  booking?: ReactNode;
+  actions?: ReactNode;
+}
+
+export function EventCard({ event, booking, actions }: EventCardProps) {
   const titleId = useId();
   return (
     <article aria-labelledby={titleId} className="overflow-hidden rounded-2xl border border-line bg-panel">
@@ -25,6 +31,7 @@ export function EventCard({ event, actions }: { event: EventItem; actions?: Reac
           </p>
         </div>
       </div>
+      {booking && <div className="border-t border-line px-5 py-4">{booking}</div>}
       {actions && <div className="border-t border-line px-5 py-4">{actions}</div>}
     </article>
   );
