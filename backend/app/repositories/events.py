@@ -75,6 +75,16 @@ class EventRepository:
         )
         return self._session.scalar(statement)
 
+    def return_seats(self, event_id: int, seats: int, now: datetime) -> bool:
+        """Give back booked seats, unless the event has started at `now`."""
+        statement = (
+            update(Event)
+            .where(Event.id == event_id, Event.starts_at > now)
+            .values(seats_available=Event.seats_available + seats)
+            .returning(Event.id)
+        )
+        return self._session.scalar(statement) is not None
+
     def find_upcoming(self, now: datetime, filters: EventSearch | None = None) -> list[Event]:
         """Events that have not started at `now` and match, soonest first."""
         query = (

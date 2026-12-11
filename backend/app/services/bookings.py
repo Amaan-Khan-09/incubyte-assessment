@@ -22,6 +22,22 @@ class NotEnoughSeats(Exception):
         self.seats_left = seats_left
 
 
+class BookingNotFound(Exception):
+    """No booking has this id."""
+
+
+class NotYourBooking(Exception):
+    """Only the person who made a booking may cancel it."""
+
+
+class AlreadyCancelled(Exception):
+    """A booking can be cancelled once."""
+
+
+class CancellationClosed(Exception):
+    """Bookings cannot be cancelled once the event has started."""
+
+
 class BookingService:
     def __init__(self, session: Session) -> None:
         self._session = session
@@ -40,6 +56,21 @@ class BookingService:
             tickets=tickets,
             total_price_paise=tickets * event.price_paise,
         )
+        self._session.commit()
+        return booking
+
+    def cancel(self, user: User, booking_id: int) -> Booking:
+        """Cancel a booking and return its seats, both or neither."""
+        booking = self._bookings.get(booking_id)
+        if booking is None:
+            raise BookingNotFound
+        if booking.user_id != user.id:
+            raise NotYourBooking
+        if not self._bookings.mark_cancelled(booking_id):
+            raise AlreadyCancelled
+        if not self._events.return_seats(booking.event_id, booking.tickets, datetime.now(UTC)):
+            self._session.rollback()
+            raise CancellationClosed
         self._session.commit()
         return booking
 

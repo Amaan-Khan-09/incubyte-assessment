@@ -1,9 +1,9 @@
 """Storage and lookup of bookings."""
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.models import Booking
+from app.models import BOOKING_CANCELLED, BOOKING_CONFIRMED, Booking
 
 
 class BookingRepository:
@@ -17,6 +17,19 @@ class BookingRepository:
         self._session.flush()
         self._session.refresh(booking)
         return booking
+
+    def get(self, booking_id: int) -> Booking | None:
+        return self._session.get(Booking, booking_id)
+
+    def mark_cancelled(self, booking_id: int) -> bool:
+        """Cancel a confirmed booking, in one statement so it happens only once."""
+        statement = (
+            update(Booking)
+            .where(Booking.id == booking_id, Booking.status == BOOKING_CONFIRMED)
+            .values(status=BOOKING_CANCELLED)
+            .returning(Booking.id)
+        )
+        return self._session.scalar(statement) is not None
 
     def list_for_user(self, user_id: int) -> list[Booking]:
         """A user's bookings with their events, newest first."""

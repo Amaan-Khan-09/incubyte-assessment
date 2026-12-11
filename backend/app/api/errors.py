@@ -6,7 +6,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.repositories.events import DuplicateEventCode
-from app.services.bookings import EventStarted, NotEnoughSeats
+from app.services.bookings import (
+    AlreadyCancelled,
+    BookingNotFound,
+    CancellationClosed,
+    EventStarted,
+    NotEnoughSeats,
+    NotYourBooking,
+)
 from app.services.events import (
     EventNotFound,
     EventNotInFuture,
@@ -31,6 +38,10 @@ RULE_ERRORS: dict[type[Exception], tuple[int, str]] = {
     InvalidPriceRange: (422, "The minimum price is higher than the maximum price."),
     InvalidDateRange: (422, "The start date is after the end date."),
     EventStarted: (409, "This event has already started."),
+    BookingNotFound: (404, "Booking not found."),
+    NotYourBooking: (403, "You can only cancel your own bookings."),
+    AlreadyCancelled: (409, "This booking is already cancelled."),
+    CancellationClosed: (409, "This event has already started, so the booking cannot be cancelled."),
 }
 
 
