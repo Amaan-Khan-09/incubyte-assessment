@@ -71,3 +71,16 @@ def test_command_explains_which_variables_are_missing(monkeypatch, database_url)
         main()
 
     assert "ADMIN_EMAIL and ADMIN_PASSWORD" in str(exit_error.value)
+
+
+def test_command_exits_with_the_reason_when_refused(monkeypatch, database_url, client):
+    client.post("/api/auth/register", json={"email": EMAIL, "password": PASSWORD})
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.setenv("JWT_SECRET", JWT_SECRET)
+    monkeypatch.setenv("ADMIN_EMAIL", EMAIL)
+    monkeypatch.setenv("ADMIN_PASSWORD", PASSWORD)
+
+    with pytest.raises(SystemExit) as exit_error:
+        main()
+
+    assert "Admin not created" in str(exit_error.value)
