@@ -12,6 +12,7 @@ from app.models import ROLE_ADMIN, User
 from app.repositories.users import UserRepository
 from app.security.tokens import InvalidToken, read_access_token
 from app.services.auth import AuthService
+from app.services.events import EventService
 
 
 def get_settings(request: Request) -> Settings:
@@ -35,6 +36,13 @@ def get_auth_service(session: SessionDependency) -> AuthService:
 
 
 AuthServiceDependency = Annotated[AuthService, Depends(get_auth_service)]
+
+
+def get_event_service(session: SessionDependency) -> EventService:
+    return EventService(session)
+
+
+EventServiceDependency = Annotated[EventService, Depends(get_event_service)]
 
 # auto_error=False so that every failure gets the same 401 below.
 _bearer = HTTPBearer(auto_error=False)

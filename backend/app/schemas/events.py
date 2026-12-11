@@ -1,0 +1,68 @@
+"""Bodies of the event endpoints."""
+
+from decimal import Decimal
+from typing import Annotated, Literal
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
+
+from app.models import CATEGORIES, Event
+
+MAX_SEATS = 1_000_000
+MAX_PRICE_RUPEES = 10_000_000
+
+# PostgreSQL cannot store the NUL character.
+NO_NUL = r"^[^\x00]*$"
+
+EventCode = Annotated[
+    str, StringConstraints(strip_whitespace=True, to_upper=True, min_length=1, max_length=32, pattern=NO_NUL)
+]
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200, pattern=NO_NUL)]
+Category = Literal[CATEGORIES]
+Price = Annotated[Decimal, Field(ge=0, le=MAX_PRICE_RUPEES, decimal_places=2)]
+
+
+class EventDetails(BaseModel):
+    """What an admin may set and later change."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: EventCode
+    name: Title
+    venue: Title
+    category: Category
+    starts_at: AwareDatetime
+    price: Price
+
+    def columns(self) -> dict:
+        """The matching table columns, with the price in whole paise."""
+        values = self.model_dump(exclude={"price"})
+        values["price_paise"] = int(self.price * 100)
+        return values
+
+
+class EventCreate(EventDetails):
+    seats_available: int = Field(strict=True, ge=0, le=MAX_SEATS)
+
+
+class EventResponse(BaseModel):
+    id: int
+    code: str
+    name: str
+    venue: str
+    category: str
+    starts_at: AwareDatetime
+    price: float
+    seats_available: int
+
+    @classmethod
+    def of(cls, event: Event) -> "EventResponse":
+        return cls(
+            id=event.id,
+            code=event.code,
+            name=event.name,
+            venue=event.venue,
+            category=event.category,
+            starts_at=event.starts_at,
+            price=event.price_paise / 100,
+            seats_available=event.seats_available,
+        )

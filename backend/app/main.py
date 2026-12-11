@@ -1,10 +1,9 @@
 """Application factory for the Event Ticket Booking API."""
 
 from fastapi import FastAPI
-from fastapi.exceptions import RequestValidationError
 
-from app.api import auth
-from app.api.errors import validation_error_without_input
+from app.api import auth, events
+from app.api.errors import register_error_handlers
 from app.config import Settings
 from app.database import create_session_factory
 
@@ -20,8 +19,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings.database_url.get_secret_value()
     )
 
-    app.add_exception_handler(RequestValidationError, validation_error_without_input)
+    register_error_handlers(app)
     app.include_router(auth.router)
+    app.include_router(events.router)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
