@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* "Bold event poster": near-black stage, one vivid accent, condensed headlines. */
+@theme {
+  --color-ink: #0f0b1a;
+  --color-panel: #1a1429;
+  --color-line: #342a4f;
+  --color-paper: #f6f3ff;
+  --color-muted: #aca3c6;
+  --color-accent: #d4ff3f;
+  --color-danger: #ff7a90;
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+}
+
+body {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
