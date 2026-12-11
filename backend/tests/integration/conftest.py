@@ -10,10 +10,14 @@ from urllib.parse import urlsplit
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import text
 
+from app.config import Settings
 from app.database import Base, create_session_factory
+from app.main import create_app
+from tests.integration.api_helpers import JWT_SECRET
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
@@ -62,3 +66,17 @@ def empty_tables(session_factory):
 def db_session(session_factory):
     with session_factory() as session:
         yield session
+
+
+@pytest.fixture
+def app(database_url):
+    application = create_app(
+        Settings(_env_file=None, database_url=database_url, jwt_secret=JWT_SECRET)
+    )
+    yield application
+    application.state.session_factory.kw["bind"].dispose()
+
+
+@pytest.fixture
+def client(app):
+    return TestClient(app)
