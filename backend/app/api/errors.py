@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.repositories.events import DuplicateEventCode
-from app.services.events import EventNotInFuture
+from app.services.events import EventNotInFuture, InvalidDateRange, InvalidPriceRange
 
 
 def validation_error_without_input(_: Request, error: RequestValidationError) -> JSONResponse:
@@ -19,6 +19,8 @@ def validation_error_without_input(_: Request, error: RequestValidationError) ->
 RULE_ERRORS: dict[type[Exception], tuple[int, str]] = {
     DuplicateEventCode: (409, "An event with this code already exists."),
     EventNotInFuture: (422, "The event must start in the future."),
+    InvalidPriceRange: (422, "The minimum price is higher than the maximum price."),
+    InvalidDateRange: (422, "The start date is after the end date."),
 }
 
 

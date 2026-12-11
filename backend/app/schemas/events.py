@@ -66,3 +66,18 @@ class EventResponse(BaseModel):
             price=event.price_paise / 100,
             seats_available=event.seats_available,
         )
+
+
+SearchText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200, pattern=NO_NUL)]
+
+
+class EventSearch(BaseModel):
+    """Optional filters, combined with AND. Both ends of a range are included."""
+
+    name: SearchText | None = None
+    venue: SearchText | None = None
+    category: Category | None = None
+    date_from: AwareDatetime | None = None
+    date_to: AwareDatetime | None = None
+    min_price: Price | None = None
+    max_price: Price | None = None

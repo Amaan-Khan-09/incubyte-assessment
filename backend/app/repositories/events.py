@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import Event
+from app.schemas.events import EventSearch
 
 
 class DuplicateEventCode(Exception):
@@ -42,11 +43,32 @@ class EventRepository:
             query = query.with_for_update()
         return self._session.scalar(query)
 
-    def find_upcoming(self, now: datetime) -> list[Event]:
-        """Events that have not started at `now`, soonest first."""
+    def find_upcoming(self, now: datetime, filters: EventSearch | None = None) -> list[Event]:
+        """Events that have not started at `now` and match, soonest first."""
         query = (
             select(Event)
-            .where(Event.deleted_at.is_(None), Event.starts_at > now)
+            .where(Event.deleted_at.is_(None), Event.starts_at > now, *_conditions(filters or EventSearch()))
             .order_by(Event.starts_at, Event.id)
         )
         return list(self._session.scalars(query))
+
+
+def _conditions(filters: EventSearch) -> list:
+    """Translate the given filters into WHERE clauses."""
+    conditions = []
+    # autoescape makes %, _ and \\ in the search text match only themselves.
+    if filters.name:
+        conditions.append(Event.name.icontains(filters.name, autoescape=True))
+    if filters.venue:
+        conditions.append(Event.venue.icontains(filters.venue, autoescape=True))
+    if filters.category:
+        conditions.append(Event.category == filters.category)
+    if filters.date_from:
+        conditions.append(Event.starts_at >= filters.date_from)
+    if filters.date_to:
+        conditions.append(Event.starts_at <= filters.date_to)
+    if filters.min_price is not None:
+        conditions.append(Event.price_paise >= int(filters.min_price * 100))
+    if filters.max_price is not None:
+        conditions.append(Event.price_paise <= int(filters.max_price * 100))
+    return conditions
