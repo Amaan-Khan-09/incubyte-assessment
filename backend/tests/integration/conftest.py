@@ -4,6 +4,7 @@ TEST_DATABASE_URL comes from the environment or backend/.env. Tables are emptied
 between tests, so the database name must end in `_test`.
 """
 
+from datetime import timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -17,6 +18,10 @@ from sqlalchemy import text
 from app.config import Settings
 from app.database import Base, create_session_factory
 from app.main import create_app
+from app.repositories.events import EventRepository
+from app.repositories.users import UserRepository
+from app.security.tokens import create_access_token
+from tests.integration.event_factory import event_details
 from tests.integration.api_helpers import JWT_SECRET
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -80,3 +85,38 @@ def app(database_url):
 @pytest.fixture
 def client(app):
     return TestClient(app)
+
+
+@pytest.fixture
+def headers_for(db_session):
+    """Authorization headers for a newly stored account with the given role."""
+
+    def make(role: str) -> dict:
+        user = UserRepository(db_session).add(f"{role}@example.com", "unused-hash", role)
+        db_session.commit()
+        token = create_access_token(user.id, JWT_SECRET, timedelta(hours=1))
+        return {"Authorization": f"Bearer {token}"}
+
+    return make
+
+
+@pytest.fixture
+def admin(headers_for) -> dict:
+    return headers_for("admin")
+
+
+@pytest.fixture
+def member(headers_for) -> dict:
+    return headers_for("user")
+
+
+@pytest.fixture
+def store_event(db_session):
+    """Insert an event directly, including ones the API would refuse (past dates)."""
+
+    def store(**overrides):
+        event = EventRepository(db_session).add(**event_details(**overrides))
+        db_session.commit()
+        return event
+
+    return store
