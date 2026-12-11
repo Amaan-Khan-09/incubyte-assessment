@@ -81,3 +81,9 @@ class EventSearch(BaseModel):
     date_to: AwareDatetime | None = None
     min_price: Price | None = None
     max_price: Price | None = None
+
+
+class SeatAddition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seats: int = Field(strict=True, ge=1, le=MAX_SEATS)

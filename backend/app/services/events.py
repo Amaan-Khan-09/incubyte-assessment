@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Event
 from app.repositories.events import EventRepository
-from app.schemas.events import EventCreate, EventDetails, EventSearch
+from app.schemas.events import MAX_SEATS, EventCreate, EventDetails, EventSearch
 
 
 class EventNotFound(Exception):
@@ -15,6 +15,10 @@ class EventNotFound(Exception):
 
 class EventNotInFuture(Exception):
     """A new or changed start time has already passed."""
+
+
+class SeatLimitExceeded(Exception):
+    """An event would have more seats than are allowed."""
 
 
 class InvalidPriceRange(Exception):
@@ -58,6 +62,15 @@ class EventService:
         event = self._events.get(event_id, for_update=True)
         if event is None:
             raise EventNotFound
+        return event
+
+    def add_seats(self, event_id: int, seats: int) -> Event:
+        event = self._events.add_seats(event_id, seats, MAX_SEATS)
+        if event is None:
+            if self._events.get(event_id) is None:
+                raise EventNotFound
+            raise SeatLimitExceeded
+        self._session.commit()
         return event
 
     def upcoming(self, filters: EventSearch | None = None) -> list[Event]:

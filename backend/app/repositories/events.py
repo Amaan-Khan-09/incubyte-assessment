@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -42,6 +42,19 @@ class EventRepository:
         if for_update:
             query = query.with_for_update()
         return self._session.scalar(query)
+
+    def add_seats(self, event_id: int, seats: int, limit: int) -> Event | None:
+        """Increase seats in one statement, so concurrent changes cannot be lost.
+
+        Returns None if there is no live event or the total would pass `limit`.
+        """
+        statement = (
+            update(Event)
+            .where(Event.id == event_id, Event.deleted_at.is_(None), Event.seats_available <= limit - seats)
+            .values(seats_available=Event.seats_available + seats)
+            .returning(Event)
+        )
+        return self._session.scalar(statement)
 
     def find_upcoming(self, now: datetime, filters: EventSearch | None = None) -> list[Event]:
         """Events that have not started at `now` and match, soonest first."""
