@@ -10,6 +10,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // A zone away from UTC, so local-time handling is really exercised.
+    env: { TZ: "Asia/Kolkata" },
     setupFiles: "./src/test/setup.ts",
     restoreMocks: true,
     unstubGlobals: true,

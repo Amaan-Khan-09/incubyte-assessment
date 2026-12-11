@@ -9,15 +9,21 @@ import { App } from "../App";
 import { saveSession, type User } from "../auth/session";
 import { fakeToken } from "./tokens";
 
-type Reply = { status: number; body: unknown } | Promise<never>;
+type Reply = { status: number; body?: unknown } | Promise<{ status: number; body?: unknown }>;
+/** A fixed reply, or one worked out each time the route is called. */
+type Route = Reply | (() => Reply);
 
-/** Answers requests by "METHOD /path". Anything unlisted fails the test. */
-export function fakeApi(routes: Record<string, Reply>) {
+/**
+ * Answers requests by "METHOD /path", ignoring any query string. The event list
+ * is empty unless a test says otherwise; other unlisted requests fail.
+ */
+export function fakeApi(routes: Record<string, Route> = {}) {
+  const all: Record<string, Route> = { "GET /api/events": { status: 200, body: [] }, ...routes };
   const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
-    const route = routes[`${init.method} ${url}`];
+    const route = all[`${init.method} ${url.split("?")[0]}`];
     if (!route) throw new Error(`Unexpected request: ${init.method} ${url}`);
-    const { status, body } = await route;
-    return new Response(JSON.stringify(body), { status });
+    const { status, body } = await (typeof route === "function" ? route() : route);
+    return new Response(status === 204 ? null : JSON.stringify(body), { status });
   });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
