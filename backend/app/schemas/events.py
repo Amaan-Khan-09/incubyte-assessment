@@ -1,5 +1,6 @@
 """Bodies of the event endpoints."""
 
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
@@ -9,6 +10,8 @@ from app.models import CATEGORIES, Event
 
 MAX_SEATS = 1_000_000
 MAX_PRICE_RUPEES = 10_000_000
+# Far beyond any real event, and well clear of the limits of date handling.
+LATEST_START = datetime(2100, 12, 31, 23, 59, 59, tzinfo=UTC)
 
 # PostgreSQL cannot store the NUL character.
 NO_NUL = r"^[^\x00]*$"
@@ -30,7 +33,7 @@ class EventDetails(BaseModel):
     name: Title
     venue: Title
     category: Category
-    starts_at: AwareDatetime
+    starts_at: Annotated[AwareDatetime, Field(le=LATEST_START)]
     price: Price
 
     def columns(self) -> dict:
@@ -62,7 +65,7 @@ class EventResponse(BaseModel):
             name=event.name,
             venue=event.venue,
             category=event.category,
-            starts_at=event.starts_at,
+            starts_at=event.starts_at.astimezone(UTC),
             price=event.price_paise / 100,
             seats_available=event.seats_available,
         )
