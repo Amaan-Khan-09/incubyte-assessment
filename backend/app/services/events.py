@@ -6,7 +6,11 @@ from sqlalchemy.orm import Session
 
 from app.models import Event
 from app.repositories.events import EventRepository
-from app.schemas.events import EventCreate, EventSearch
+from app.schemas.events import EventCreate, EventDetails, EventSearch
+
+
+class EventNotFound(Exception):
+    """No live event has this id."""
 
 
 class EventNotInFuture(Exception):
@@ -31,6 +35,29 @@ class EventService:
         self._require_future(details.starts_at)
         event = self._events.add(**details.columns())
         self._session.commit()
+        return event
+
+    def update(self, event_id: int, details: EventDetails) -> Event:
+        """Replace an event's details. Seats are changed only by adding them."""
+        event = self._lock(event_id)
+        if details.starts_at != event.starts_at:
+            self._require_future(details.starts_at)
+        for column, value in details.columns().items():
+            setattr(event, column, value)
+        self._events.save()
+        self._session.commit()
+        return event
+
+    def delete(self, event_id: int) -> None:
+        """Hide an event. Its history stays and its code stays reserved."""
+        self._lock(event_id).deleted_at = datetime.now(UTC)
+        self._session.commit()
+
+    def _lock(self, event_id: int) -> Event:
+        """The live event, locked so concurrent changes wait their turn."""
+        event = self._events.get(event_id, for_update=True)
+        if event is None:
+            raise EventNotFound
         return event
 
     def upcoming(self, filters: EventSearch | None = None) -> list[Event]:
