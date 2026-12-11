@@ -24,7 +24,7 @@ describe("upcoming events", () => {
     expect(details.getByText("Concert")).toBeInTheDocument();
     expect(details.getByText("Town Hall")).toBeInTheDocument();
     // 14:00 UTC is 19:30 in the test time zone.
-    expect(details.getByText(/Sat, 1 Jun 2030.*7:30\s*pm/i)).toBeInTheDocument();
+    expect(details.getByText(/Sat, 1 Jun,? 2030.*7:30\s*pm/i)).toBeInTheDocument();
     expect(details.getByText("₹499.50")).toBeInTheDocument();
     expect(details.getByText("100 seats left")).toBeInTheDocument();
     expect(screen.queryByText("Loading events…")).not.toBeInTheDocument();

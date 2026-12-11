@@ -21,7 +21,7 @@ describe("registration", () => {
     await submit(user, "asha@example.com", "correct horse");
 
     expect(await screen.findByRole("heading", { name: "Upcoming events" })).toBeInTheDocument();
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["/api/auth/register", "/api/auth/login"]);
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["/api/auth/register", "/api/auth/login", "/api/events"]);
   });
 
   it("says when the email is already taken", async () => {
