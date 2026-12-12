@@ -3,11 +3,14 @@
 import { useState, type FormEvent } from "react";
 
 import { useAction } from "../../api/useAction";
+import { useHasStarted } from "../../events/useHasStarted";
 import { Button } from "../Button";
 import { ErrorNote } from "../ErrorNote";
 import { Field } from "../Field";
 
 interface AdminActionsProps {
+  /** When the event starts; after that it can only be deleted. */
+  startsAt: string;
   onEdit: () => void;
   onDelete: () => Promise<unknown>;
   onAddSeats: (seats: number) => Promise<unknown>;
@@ -15,8 +18,10 @@ interface AdminActionsProps {
   onChanged: () => void;
 }
 
-export function AdminActions({ onEdit, onDelete, onAddSeats, onChanged }: AdminActionsProps) {
-  const [mode, setMode] = useState<"idle" | "seats" | "delete">("idle");
+export function AdminActions({ startsAt, onEdit, onDelete, onAddSeats, onChanged }: AdminActionsProps) {
+  const started = useHasStarted(startsAt);
+  const [chosen, setMode] = useState<"idle" | "seats" | "delete">("idle");
+  const mode = started && chosen === "seats" ? "idle" : chosen;
   const [seats, setSeats] = useState("");
   const { pending, error, setError, run } = useAction();
 
@@ -41,12 +46,16 @@ export function AdminActions({ onEdit, onDelete, onAddSeats, onChanged }: AdminA
     <div className="space-y-3">
       {mode === "idle" && (
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={onEdit}>
-            Edit
-          </Button>
-          <Button variant="secondary" onClick={() => change("seats")}>
-            Add seats
-          </Button>
+          {!started && (
+            <>
+              <Button variant="secondary" onClick={onEdit}>
+                Edit
+              </Button>
+              <Button variant="secondary" onClick={() => change("seats")}>
+                Add seats
+              </Button>
+            </>
+          )}
           <Button variant="danger" onClick={() => change("delete")}>
             Delete
           </Button>

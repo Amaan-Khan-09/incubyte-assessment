@@ -75,6 +75,7 @@ export function HomePage() {
                 actions={
                   isAdmin && (
                     <AdminActions
+                      startsAt={event.starts_at}
                       onEdit={() => setEditing(event.id)}
                       onDelete={() => api(`/api/events/${event.id}`, { method: "DELETE" })}
                       onAddSeats={(seats) =>
