@@ -43,14 +43,20 @@ class EventRepository:
             query = query.with_for_update()
         return self._session.scalar(query)
 
-    def add_seats(self, event_id: int, seats: int, limit: int) -> Event | None:
+    def add_seats(self, event_id: int, seats: int, limit: int, now: datetime) -> Event | None:
         """Increase seats in one statement, so concurrent changes cannot be lost.
 
-        Returns None if there is no live event or the total would pass `limit`.
+        Returns None if there is no live event, it has started at `now`, or the
+        total would pass `limit`.
         """
         statement = (
             update(Event)
-            .where(Event.id == event_id, Event.deleted_at.is_(None), Event.seats_available <= limit - seats)
+            .where(
+                Event.id == event_id,
+                Event.deleted_at.is_(None),
+                Event.starts_at > now,
+                Event.seats_available <= limit - seats,
+            )
             .values(seats_available=Event.seats_available + seats)
             .returning(Event)
         )

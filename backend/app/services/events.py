@@ -18,6 +18,10 @@ class EventNotInFuture(Exception):
     """A new or changed start time has already passed."""
 
 
+class EventClosed(Exception):
+    """An event that has started can no longer be changed."""
+
+
 class EventHasBookings(Exception):
     """An event with confirmed bookings cannot be deleted."""
 
@@ -50,6 +54,8 @@ class EventService:
     def update(self, event_id: int, details: EventDetails) -> Event:
         """Replace an event's details. Seats are changed only by adding them."""
         event = self._lock(event_id)
+        if event.starts_at <= datetime.now(UTC):
+            raise EventClosed
         if details.starts_at != event.starts_at:
             self._require_future(details.starts_at)
         for column, value in details.columns().items():
@@ -75,10 +81,14 @@ class EventService:
         return event
 
     def add_seats(self, event_id: int, seats: int) -> Event:
-        event = self._events.add_seats(event_id, seats, MAX_SEATS)
+        now = datetime.now(UTC)
+        event = self._events.add_seats(event_id, seats, MAX_SEATS, now)
         if event is None:
-            if self._events.get(event_id) is None:
+            current = self._events.get(event_id)
+            if current is None:
                 raise EventNotFound
+            if current.starts_at <= now:
+                raise EventClosed
             raise SeatLimitExceeded
         self._session.commit()
         return event

@@ -15,6 +15,7 @@ from app.services.bookings import (
     NotYourBooking,
 )
 from app.services.events import (
+    EventClosed,
     EventHasBookings,
     EventNotFound,
     EventNotInFuture,
@@ -33,6 +34,7 @@ def validation_error_without_input(_: Request, error: RequestValidationError) ->
 # Broken business rules, each with the status and sentence the client receives.
 RULE_ERRORS: dict[type[Exception], tuple[int, str]] = {
     EventNotFound: (404, "Event not found."),
+    EventClosed: (409, "This event has already started and can no longer be changed."),
     EventHasBookings: (409, "This event has confirmed bookings, so it cannot be deleted."),
     SeatLimitExceeded: (422, "An event cannot have more than 1,000,000 seats."),
     DuplicateEventCode: (409, "An event with this code already exists."),
