@@ -3,8 +3,8 @@
 import { useId, type InputHTMLAttributes, type SelectHTMLAttributes } from "react";
 
 const control =
-  "mt-1.5 w-full rounded-lg border border-line bg-ink px-3 py-2.5 outline-none focus:border-accent focus:ring-2 focus:ring-accent/40";
-const caption = "block text-xs font-semibold uppercase tracking-wider text-muted";
+  "mt-2 w-full rounded-xl border border-line bg-paper/[.035] px-4 py-3 text-paper outline-none transition placeholder:text-muted/60 focus:border-accent/70 focus:bg-paper/[.06] focus:ring-2 focus:ring-accent/15";
+const caption = "block text-[.68rem] font-bold uppercase tracking-[.16em] text-muted";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string };
 

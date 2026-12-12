@@ -25,7 +25,11 @@ export function SearchForm({ onSearch }: { onSearch: (filters: Filters) => void 
   }
 
   return (
-    <form role="search" noValidate onSubmit={submit} className="mt-6 rounded-2xl border border-line bg-panel p-5">
+    <form role="search" noValidate onSubmit={submit} className="glass-panel mt-8 rounded-[1.75rem] border border-line p-6 sm:p-7">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div><p className="eyebrow">Explore the calendar</p><h2 className="mt-1 font-display text-2xl">Find your event</h2></div>
+        <p className="text-xs text-muted">Search by place, date, category or price</p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field label="Name" {...bind("name")} />
         <Field label="Venue" {...bind("venue")} />

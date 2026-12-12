@@ -38,13 +38,13 @@ export function AuthForm(props: AuthFormProps) {
 
   return (
     <>
-      <h2 className="font-display text-3xl uppercase tracking-wide">{props.title}</h2>
+      <h2 className="font-display text-5xl tracking-tight">{props.title}</h2>
       {props.notice && (
         <p role="status" className="mt-4 rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
           {props.notice}
         </p>
       )}
-      <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form noValidate onSubmit={handleSubmit} className="mt-9 space-y-6">
         <Field label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field
           label="Password"
@@ -62,12 +62,12 @@ export function AuthForm(props: AuthFormProps) {
         <button
           type="submit"
           disabled={pending}
-          className="w-full cursor-pointer rounded-lg bg-accent px-4 py-3 font-display text-lg uppercase tracking-wider text-ink transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60"
+          className="w-full cursor-pointer rounded-full bg-accent px-4 py-3.5 text-sm font-bold tracking-[.08em] text-ink transition hover:-translate-y-0.5 hover:bg-[#efc995] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60"
         >
           {pending ? props.pendingLabel : props.submitLabel}
         </button>
       </form>
-      <p className="mt-6 text-sm text-muted">{props.footer}</p>
+      <p className="mt-7 border-t border-line pt-6 text-sm text-muted">{props.footer}</p>
     </>
   );
 }
@@ -78,13 +78,13 @@ function Field({ label, hint, ...input }: FieldProps) {
   const id = label.toLowerCase();
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-semibold uppercase tracking-wider text-muted">
+      <label htmlFor={id} className="block text-[.68rem] font-bold uppercase tracking-[.16em] text-muted">
         {label}
       </label>
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-2 w-full rounded-lg border border-line bg-ink px-4 py-3 outline-none focus:border-accent focus:ring-2 focus:ring-accent/40"
+        className="mt-2 w-full rounded-xl border border-line bg-paper/[.035] px-4 py-3.5 outline-none transition focus:border-accent/70 focus:bg-paper/[.06] focus:ring-2 focus:ring-accent/15"
         {...input}
       />
       {hint && (

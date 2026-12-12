@@ -34,8 +34,12 @@ export function HomePage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-4xl uppercase sm:text-5xl">Upcoming events</h1>
+      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-paper/10 pb-9">
+        <div>
+          <p className="eyebrow mb-3">The collection</p>
+          <h1 className="font-display text-5xl tracking-[-.04em] sm:text-6xl">Upcoming events<span aria-hidden="true" className="text-accent">.</span></h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">Great experiences have a way of staying with us. Find one worth showing up for.</p>
+        </div>
         {isAdmin && <Button onClick={() => setEditing("new")}>Add event</Button>}
       </div>
       {editing === "new" && (
@@ -51,13 +55,15 @@ export function HomePage() {
       {error ? (
         <LoadError message={error} onRetry={reload} />
       ) : !events ? (
-        <p className="mt-6 text-muted">Loading events…</p>
+        <p className="mt-8 text-muted">Loading events…</p>
       ) : events.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-line bg-panel p-8 text-muted">
-          {searching ? "No events match your search." : "No upcoming events yet."}
-        </p>
+        <div className="glass-panel mt-8 rounded-[1.75rem] border border-line px-8 py-16 text-center">
+          <p className="eyebrow">The stage is quiet</p>
+          <p className="mt-4 font-display text-3xl text-paper">{searching ? "No events match your search." : "No upcoming events yet."}</p>
+          <p className="mt-3 text-sm text-muted">{searching ? "Try a wider search to see what is coming up." : "New experiences will appear here soon."}</p>
+        </div>
       ) : (
-        <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
           {events.map((event) =>
             editing === event.id ? (
               <EventForm

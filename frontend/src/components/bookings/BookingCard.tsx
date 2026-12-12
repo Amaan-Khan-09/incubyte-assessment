@@ -33,9 +33,9 @@ export function BookingCard({ booking, onChanged }: BookingCardProps) {
   }
 
   return (
-    <article aria-labelledby={titleId} className="rounded-2xl border border-line bg-panel p-5">
+    <article aria-labelledby={titleId} className="glass-panel rounded-[1.75rem] border border-line p-6 sm:p-7">
       <div className="flex items-start justify-between gap-3">
-        <h2 id={titleId} className="min-w-0 break-words font-display text-2xl uppercase tracking-wide">
+        <h2 id={titleId} className="min-w-0 break-words font-display text-3xl tracking-tight">
           {booking.event.name}
         </h2>
         <span
@@ -46,7 +46,7 @@ export function BookingCard({ booking, onChanged }: BookingCardProps) {
       </div>
       <p className="mt-3 text-sm font-semibold">{formatWhen(booking.event.starts_at)}</p>
       <p className="break-words text-sm text-muted">{booking.event.venue}</p>
-      <div className="mt-4 flex items-baseline justify-between gap-3 border-t-2 border-dashed border-line pt-4">
+      <div className="mt-6 flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-5">
         <p className="font-semibold">{formatTickets(booking.tickets)}</p>
         <p className="font-display text-3xl">{formatPrice(booking.total_price)}</p>
       </div>

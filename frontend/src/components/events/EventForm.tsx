@@ -79,9 +79,9 @@ export function EventForm({ event, onSave, onSaved, onCancel }: EventFormProps) 
       noValidate
       aria-labelledby={headingId}
       onSubmit={submit}
-      className="space-y-4 rounded-2xl border border-accent/50 bg-panel p-5"
+      className="glass-panel space-y-5 rounded-[1.75rem] border border-accent/40 p-6 sm:p-8"
     >
-      <h2 id={headingId} className="font-display text-2xl uppercase tracking-wide">
+      <h2 id={headingId} className="font-display text-3xl tracking-tight">
         {event ? "Edit event" : "Add event"}
       </h2>
       <div className="grid gap-4 sm:grid-cols-2">
