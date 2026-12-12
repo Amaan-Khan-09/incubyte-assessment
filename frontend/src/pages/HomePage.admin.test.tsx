@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { fakeApi, renderApp, signedIn } from "../test/app";
@@ -186,6 +186,22 @@ describe("administration", () => {
     await click(user, "Yes, delete");
 
     expect(await card("Rock Night").findByRole("alert")).toHaveTextContent(detail);
+  });
+
+  it("offers only deletion for an event that has started", async () => {
+    await asAdmin({}, [anEvent({ starts_at: "2020-01-01T10:00:00Z" })]);
+
+    expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add seats" })).not.toBeInTheDocument();
+  });
+
+  it("withdraws editing when the event starts while the page is open", async () => {
+    await asAdmin({}, [anEvent({ starts_at: new Date(Date.now() + 1500).toISOString() })]);
+    const edit = screen.getByRole("button", { name: "Edit" });
+
+    await waitFor(() => expect(edit).not.toBeInTheDocument(), { timeout: 3000 });
+    expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
   });
 
   it("adds seats and shows the new total", async () => {
