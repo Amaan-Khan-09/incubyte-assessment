@@ -62,11 +62,30 @@ def test_cannot_move_an_event_into_the_past(client, admin, store_event):
     assert client.put(f"/api/events/{event.id}", headers=admin, json=body).status_code == 422
 
 
-def test_a_past_event_can_be_corrected_if_its_date_is_unchanged(client, admin, store_event):
-    event = store_event(starts_at=in_days(-1))
-    body = details(name="Corrected", starts_at=event.starts_at.isoformat())
+STARTED = {"detail": "This event has already started and can no longer be changed."}
 
-    assert client.put(f"/api/events/{event.id}", headers=admin, json=body).status_code == 200
+
+@pytest.mark.parametrize("new_start", [None, "future"], ids=["same date", "moved to the future"])
+def test_a_started_event_cannot_be_changed(client, admin, store_event, db_session, new_start):
+    event = store_event(name="Original", starts_at=in_days(-0.001))
+    starts_at = event.starts_at if new_start is None else in_days(5)
+    body = details(name="Changed", starts_at=starts_at.isoformat())
+
+    response = client.put(f"/api/events/{event.id}", headers=admin, json=body)
+
+    assert response.status_code == 409
+    assert response.json() == STARTED
+    assert stored(db_session, event.id).name == "Original"
+
+
+def test_a_started_event_cannot_be_given_more_seats(client, admin, store_event, db_session):
+    event = store_event(starts_at=in_days(-0.001), seats_available=10)
+
+    response = client.post(f"/api/events/{event.id}/add-seats", headers=admin, json={"seats": 5})
+
+    assert response.status_code == 409
+    assert response.json() == STARTED
+    assert stored(db_session, event.id).seats_available == 10
 
 
 def test_deleting_hides_the_event_keeps_its_row_and_reserves_its_code(client, admin, member, store_event, db_session):
