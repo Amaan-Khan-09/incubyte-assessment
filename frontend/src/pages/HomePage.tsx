@@ -15,16 +15,24 @@ import type { EventItem } from "../events/types";
 export function HomePage() {
   const { user, api } = useAuth();
   const [path, setPath] = useState("/api/events");
-  const { data: events, error, reload } = useResource<EventItem[]>(path);
+  const { data: events, error, reload: reloadEvents } = useResource<EventItem[]>(path);
+  const { data: inUse, reload: reloadCategories } = useResource<string[]>("/api/events/categories");
+  const categories = inUse ?? [];
   // The id of the event being edited, "new" while adding, or null.
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const isAdmin = user?.role === "admin";
   const searching = path !== "/api/events";
 
+  // A change to events can add or remove a category.
+  function reload() {
+    reloadEvents();
+    reloadCategories();
+  }
+
   function search(filters: Filters) {
     setPath(eventsPath(filters));
     // Searching the same filters again should still ask the server.
-    reload();
+    reloadEvents();
   }
 
   function saved() {
@@ -45,15 +53,16 @@ export function HomePage() {
       {editing === "new" && (
         <div className="mt-6">
           <EventForm
+              categories={categories}
             onSave={(body) => api("/api/events", { method: "POST", body })}
             onSaved={saved}
             onCancel={() => setEditing(null)}
           />
         </div>
       )}
-      <SearchForm onSearch={search} />
+      <SearchForm categories={categories} onSearch={search} />
       {error ? (
-        <LoadError message={error} onRetry={reload} />
+        <LoadError message={error} onRetry={reloadEvents} />
       ) : !events ? (
         <p className="mt-8 text-muted">Loading events…</p>
       ) : events.length === 0 ? (
@@ -67,6 +76,7 @@ export function HomePage() {
           {events.map((event) =>
             editing === event.id ? (
               <EventForm
+              categories={categories}
                 key={event.id}
                 event={event}
                 onSave={(body) => api(`/api/events/${event.id}`, { method: "PUT", body })}
@@ -77,7 +87,7 @@ export function HomePage() {
               <EventCard
                 key={event.id}
                 event={event}
-                booking={<BookTickets event={event} onChanged={reload} />}
+                booking={<BookTickets event={event} onChanged={reloadEvents} />}
                 actions={
                   isAdmin && (
                     <AdminActions

@@ -48,4 +48,8 @@ body {
 .event-art[data-category="conference"] { background: radial-gradient(circle at 78% 30%, rgba(187, 220, 203, .28), transparent 35%), linear-gradient(125deg, #3a5a58, #283b45 60%, #17262b); }
 .event-art[data-category="sports"] { background: radial-gradient(circle at 78% 30%, rgba(218, 202, 135, .3), transparent 35%), linear-gradient(125deg, #59644d, #354342 60%, #1a292a); }
 .event-art[data-category="theatre"] { background: radial-gradient(circle at 78% 30%, rgba(224, 166, 169, .3), transparent 35%), linear-gradient(125deg, #674650, #3d354b 60%, #1d2730); }
+.event-art[data-category="workshop"] { background: radial-gradient(circle at 78% 30%, rgba(233, 176, 128, .32), transparent 35%), linear-gradient(125deg, #6b5240, #3d3f3a 60%, #1c2726); }
+.event-art[data-category="exhibition"] { background: radial-gradient(circle at 78% 30%, rgba(170, 196, 232, .3), transparent 35%), linear-gradient(125deg, #43566e, #323a4a 60%, #1a232c); }
+.event-art[data-category="comedy"] { background: radial-gradient(circle at 78% 30%, rgba(240, 210, 120, .32), transparent 35%), linear-gradient(125deg, #6e5a35, #453d3c 60%, #1f2526); }
+.event-art[data-category="festival"] { background: radial-gradient(circle at 78% 30%, rgba(236, 160, 190, .3), transparent 35%), linear-gradient(125deg, #70415a, #443650 60%, #1d2630); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

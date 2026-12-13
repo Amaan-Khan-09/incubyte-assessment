@@ -2,12 +2,12 @@
 
 import { useId, useState, type FormEvent } from "react";
 
-import { categoryLabel, toLocalInput } from "../../events/format";
-import { CATEGORIES, type EventItem } from "../../events/types";
+import { toLocalInput } from "../../events/format";
+import { SUGGESTED_CATEGORIES, type EventItem } from "../../events/types";
 import { useAction } from "../../api/useAction";
 import { Button } from "../Button";
 import { ErrorNote } from "../ErrorNote";
-import { Field, SelectField } from "../Field";
+import { Field } from "../Field";
 
 export interface EventFields {
   code: string;
@@ -23,18 +23,22 @@ export interface EventFields {
 
 interface EventFormProps {
   event?: EventItem;
+  /** Categories already in use, suggested alongside the common ones. */
+  categories: string[];
   onSave: (fields: EventFields) => Promise<unknown>;
   onSaved: () => void;
   onCancel: () => void;
 }
 
-export function EventForm({ event, onSave, onSaved, onCancel }: EventFormProps) {
+export function EventForm({ event, categories, onSave, onSaved, onCancel }: EventFormProps) {
   const headingId = useId();
+  const suggestionsId = useId();
+  const suggestions = [...new Set([...categories, ...SUGGESTED_CATEGORIES])].sort();
   const [values, setValues] = useState(() => ({
     code: event?.code ?? "",
     name: event?.name ?? "",
     venue: event?.venue ?? "",
-    category: event?.category ?? "concert",
+    category: event?.category ?? "",
     when: event ? toLocalInput(event.starts_at) : "",
     price: event ? String(event.price) : "",
     seats: "",
@@ -47,7 +51,7 @@ export function EventForm({ event, onSave, onSaved, onCancel }: EventFormProps) 
   });
 
   function problem(): string | null {
-    const required = [values.code, values.name, values.venue, values.when, values.price];
+    const required = [values.code, values.name, values.venue, values.category, values.when, values.price];
     if (!event) required.push(values.seats);
     if (required.some((value) => !value.trim())) return "Fill in every field.";
     if (!/^\d+(\.\d{1,2})?$/.test(values.price.trim())) return "Price must be a number with up to two decimals.";
@@ -66,7 +70,7 @@ export function EventForm({ event, onSave, onSaved, onCancel }: EventFormProps) 
       code: values.code.trim(),
       name: values.name.trim(),
       venue: values.venue.trim(),
-      category: values.category,
+      category: values.category.trim(),
       starts_at: unchanged ? event.starts_at : new Date(values.when).toISOString(),
       price: values.price.trim(),
     };
@@ -88,13 +92,18 @@ export function EventForm({ event, onSave, onSaved, onCancel }: EventFormProps) 
         <Field label="Code" maxLength={32} {...bind("code")} />
         <Field label="Name" maxLength={200} {...bind("name")} />
         <Field label="Venue" maxLength={200} {...bind("venue")} />
-        <SelectField label="Category" {...bind("category")}>
-          {CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {categoryLabel(category)}
-            </option>
+        <Field
+          label="Category"
+          list={suggestionsId}
+          maxLength={30}
+          hint="Pick a suggestion or type a new one."
+          {...bind("category")}
+        />
+        <datalist id={suggestionsId}>
+          {suggestions.map((category) => (
+            <option key={category} value={category} />
           ))}
-        </SelectField>
+        </datalist>
         <Field label="Date and time" type="datetime-local" {...bind("when")} />
         <Field label="Price (₹)" type="text" inputMode="decimal" {...bind("price")} />
         {!event && <Field label="Seats" type="text" inputMode="numeric" {...bind("seats")} />}

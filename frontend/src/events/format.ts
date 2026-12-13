@@ -1,7 +1,5 @@
 /** How event values are written for people. Times are shown in local time. */
 
-import type { Category } from "./types";
-
 const wholeRupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const rupeesAndPaise = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 const dateAndTime = new Intl.DateTimeFormat("en-IN", {
@@ -31,7 +29,7 @@ export function formatTickets(tickets: number): string {
   return tickets === 1 ? "1 ticket" : `${tickets.toLocaleString("en-IN")} tickets`;
 }
 
-export function categoryLabel(category: Category): string {
+export function categoryLabel(category: string): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
 }
 

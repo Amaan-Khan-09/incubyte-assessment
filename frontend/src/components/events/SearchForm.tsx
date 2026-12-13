@@ -2,11 +2,16 @@ import { useState, type FormEvent } from "react";
 
 import { categoryLabel } from "../../events/format";
 import { NO_FILTERS, type Filters } from "../../events/search";
-import { CATEGORIES } from "../../events/types";
 import { Button } from "../Button";
 import { Field, SelectField } from "../Field";
 
-export function SearchForm({ onSearch }: { onSearch: (filters: Filters) => void }) {
+interface SearchFormProps {
+  /** The categories that upcoming events are in. */
+  categories: string[];
+  onSearch: (filters: Filters) => void;
+}
+
+export function SearchForm({ categories, onSearch }: SearchFormProps) {
   const [filters, setFilters] = useState(NO_FILTERS);
 
   const bind = (key: keyof Filters) => ({
@@ -35,7 +40,7 @@ export function SearchForm({ onSearch }: { onSearch: (filters: Filters) => void 
         <Field label="Venue" {...bind("venue")} />
         <SelectField label="Category" {...bind("category")}>
           <option value="">All categories</option>
-          {CATEGORIES.map((category) => (
+          {categories.map((category) => (
             <option key={category} value={category}>
               {categoryLabel(category)}
             </option>
