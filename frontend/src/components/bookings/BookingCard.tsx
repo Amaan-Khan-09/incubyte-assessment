@@ -44,6 +44,7 @@ export function BookingCard({ booking, onChanged }: BookingCardProps) {
           {cancelled ? "Cancelled" : "Confirmed"}
         </span>
       </div>
+      <p className="mt-2 text-xs font-semibold text-accent">{`Booking ID ${booking.id} · Event code ${booking.event.code}`}</p>
       <p className="mt-3 text-sm font-semibold">{formatWhen(booking.event.starts_at)}</p>
       <p className="break-words text-sm text-muted">{booking.event.venue}</p>
       <div className="mt-6 flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-5">
