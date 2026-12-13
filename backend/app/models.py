@@ -16,6 +16,11 @@ BOOKING_CONFIRMED = "confirmed"
 BOOKING_CANCELLED = "cancelled"
 
 
+def has_started(starts_at: datetime, now: datetime) -> bool:
+    """An event has started at its exact start time."""
+    return starts_at <= now
+
+
 class User(Base):
     """A person who can log in. `email` is stored trimmed and lowercased."""
 

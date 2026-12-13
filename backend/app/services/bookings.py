@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from app.models import Booking, User
+from app.models import Booking, User, has_started
 from app.repositories.bookings import BookingRepository
 from app.repositories.events import EventRepository
 from app.services.events import EventNotFound
@@ -82,6 +82,6 @@ class BookingService:
         event = self._events.get(event_id)
         if event is None:
             return EventNotFound()
-        if event.starts_at <= now:
+        if has_started(event.starts_at, now):
             return EventStarted()
         return NotEnoughSeats(event.seats_available)

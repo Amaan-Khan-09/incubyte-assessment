@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from app.models import Event
+from app.models import Event, has_started
 from app.repositories.bookings import BookingRepository
 from app.repositories.events import EventRepository
 from app.schemas.events import MAX_SEATS, EventCreate, EventDetails, EventSearch
@@ -54,7 +54,7 @@ class EventService:
     def update(self, event_id: int, details: EventDetails) -> Event:
         """Replace an event's details. Seats are changed only by adding them."""
         event = self._lock(event_id)
-        if event.starts_at <= datetime.now(UTC):
+        if has_started(event.starts_at, datetime.now(UTC)):
             raise EventClosed
         if details.starts_at != event.starts_at:
             self._require_future(details.starts_at)
@@ -87,7 +87,7 @@ class EventService:
             current = self._events.get(event_id)
             if current is None:
                 raise EventNotFound
-            if current.starts_at <= now:
+            if has_started(current.starts_at, now):
                 raise EventClosed
             raise SeatLimitExceeded
         self._session.commit()
@@ -108,6 +108,5 @@ class EventService:
 
     @staticmethod
     def _require_future(starts_at: datetime) -> None:
-        # An event has started at its exact start time.
-        if starts_at <= datetime.now(UTC):
+        if has_started(starts_at, datetime.now(UTC)):
             raise EventNotInFuture
