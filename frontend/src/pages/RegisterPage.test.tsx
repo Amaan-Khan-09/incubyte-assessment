@@ -4,24 +4,39 @@ import { describe, expect, it } from "vitest";
 import { fakeApi, renderApp, signedIn, userNamed } from "../test/app";
 import { fakeToken } from "../test/tokens";
 
-async function submit(user: ReturnType<typeof renderApp>, email: string, password: string) {
+async function submit(user: ReturnType<typeof renderApp>, email: string, password: string, confirmation = password) {
   if (email) await user.type(screen.getByLabelText("Email"), email);
   if (password) await user.type(screen.getByLabelText("Password"), password);
+  if (confirmation) await user.type(screen.getByLabelText("Confirm password"), confirmation);
   await user.click(screen.getByRole("button", { name: "Create account" }));
 }
 
 describe("registration", () => {
-  it("creates the account, logs in and opens the home page", async () => {
-    const fetchMock = fakeApi({
-      "POST /api/auth/register": { status: 201, body: userNamed() },
-      "POST /api/auth/login": { status: 200, body: { access_token: fakeToken(), user: userNamed() } },
-    });
+  it("creates the account, then asks the person to log in", async () => {
+    const fetchMock = fakeApi({ "POST /api/auth/register": { status: 201, body: userNamed() } });
     const user = renderApp("/register");
 
     await submit(user, "asha@example.com", "correct horse");
 
-    expect(await screen.findByRole("heading", { name: "Upcoming events" })).toBeInTheDocument();
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["/api/auth/register", "/api/auth/login", "/api/events"]);
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Account created. Please log in.");
+    expect(screen.getByLabelText("Email")).toHaveValue("asha@example.com");
+    expect(screen.getByLabelText("Password")).toHaveValue("");
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["/api/auth/register"]);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
+      email: "asha@example.com",
+      password: "correct horse",
+    });
+  });
+
+  it.each(["correct horsf", ""])("does not create an account when the confirmation is %j", async (confirmation) => {
+    const fetchMock = fakeApi({});
+    const user = renderApp("/register");
+
+    await submit(user, "asha@example.com", "correct horse", confirmation);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Passwords do not match.");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("says when the email is already taken", async () => {
