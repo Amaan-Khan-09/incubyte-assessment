@@ -15,10 +15,15 @@ type Route = Reply | (() => Reply);
 
 /**
  * Answers requests by "METHOD /path", ignoring any query string. The event list
- * is empty unless a test says otherwise; other unlisted requests fail.
+ * is empty and there are two categories unless a test says otherwise; other
+ * unlisted requests fail.
  */
 export function fakeApi(routes: Record<string, Route> = {}) {
-  const all: Record<string, Route> = { "GET /api/events": { status: 200, body: [] }, ...routes };
+  const all: Record<string, Route> = {
+    "GET /api/events": { status: 200, body: [] },
+    "GET /api/events/categories": { status: 200, body: ["comedy", "concert"] },
+    ...routes,
+  };
   const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
     const route = all[`${init.method} ${url.split("?")[0]}`];
     if (!route) throw new Error(`Unexpected request: ${init.method} ${url}`);

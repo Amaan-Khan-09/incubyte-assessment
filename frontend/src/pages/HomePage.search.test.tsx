@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { fakeApi, renderApp, signedIn } from "../test/app";
@@ -46,6 +46,15 @@ describe("searching and filtering", () => {
       min_price: "100",
       max_price: "500.50",
     });
+  });
+
+  it("offers the categories that events are in, including new ones", async () => {
+    await openSearch({ "GET /api/events/categories": { status: 200, body: ["concert", "poetry slam"] } });
+
+    await screen.findByRole("option", { name: "Poetry slam" });
+
+    const options = within(screen.getByLabelText("Category")).getAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["All categories", "Concert", "Poetry slam"]);
   });
 
   it("leaves empty filters out", async () => {

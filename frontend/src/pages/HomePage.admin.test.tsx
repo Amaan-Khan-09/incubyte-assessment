@@ -34,8 +34,7 @@ const click = (user: User, name: string) => user.click(screen.getByRole("button"
 async function fill(user: User, values: Record<string, string>) {
   const dialog = form("Add event");
   for (const [label, value] of Object.entries(values)) {
-    if (label === "Category") await user.selectOptions(dialog.getByLabelText(label), value);
-    else await user.type(dialog.getByLabelText(label), value);
+    if (value) await user.type(dialog.getByLabelText(label), value);
   }
 }
 
@@ -94,7 +93,24 @@ describe("administration", () => {
     ]);
   });
 
+  it("lets an admin name a new category, suggesting the ones in use", async () => {
+    const { user, fetchMock } = await asAdmin({ "POST /api/events": { status: 201, body: anEvent({ id: 2 }) } });
+    await click(user, "Add event");
+
+    const input = form("Add event").getByLabelText("Category") as HTMLInputElement;
+    await screen.findByRole("option", { name: "Comedy" });
+    const suggested = Array.from(input.list!.options, (option) => option.value);
+    expect(suggested).toEqual(expect.arrayContaining(["comedy", "concert", "theatre", "workshop"]));
+    expect(new Set(suggested).size).toBe(suggested.length);
+
+    await fill(user, { ...jazz, Category: "Poetry Slam" });
+    await click(user, "Save event");
+
+    expect(requests(fetchMock, "POST")[0].body.category).toBe("Poetry Slam");
+  });
+
   it.each([
+    ["a missing category", { ...jazz, Category: "" }, "Fill in every field."],
     ["a missing name", { ...jazz, Name: "" }, "Fill in every field."],
     ["a price with three decimals", { ...jazz, "Price (₹)": "9.999" }, "Price must be a number with up to two decimals."],
     ["half a seat", { ...jazz, Seats: "2.5" }, "Seats must be a whole number."],
