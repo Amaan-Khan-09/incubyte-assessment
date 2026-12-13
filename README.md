@@ -108,6 +108,7 @@ token, 403 when an administrator is required.
 ```
 
 Database tests use `TEST_DATABASE_URL` and empty its tables.
+The latest full run is in the [test report](docs/TEST_REPORT.md).
 
 ## Hosting
 
