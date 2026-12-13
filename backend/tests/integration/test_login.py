@@ -41,16 +41,19 @@ def test_email_is_matched_ignoring_case_and_spaces(client, account):
 
 
 @pytest.mark.parametrize(
-    "credentials",
-    [{"password": "wrong password"}, {"email": "nobody@example.com"}],
+    ("credentials", "message"),
+    [
+        ({"password": "wrong password"}, "Incorrect password."),
+        ({"email": "nobody@example.com"}, "No account linked to this email."),
+    ],
     ids=["wrong-password", "unknown-email"],
 )
-def test_failed_logins_do_not_reveal_which_part_was_wrong(client, account, credentials):
+def test_a_failed_login_says_which_part_was_wrong(client, account, credentials, message):
     response = login(client, **credentials)
 
     assert response.status_code == 401
     assert response.headers["WWW-Authenticate"] == "Bearer"
-    assert response.json() == {"detail": "Incorrect email or password."}
+    assert response.json() == {"detail": message}
 
 
 @pytest.mark.parametrize(
