@@ -2,7 +2,8 @@
 
 A full-stack event ticket booking application: FastAPI and PostgreSQL backend,
 React and Tailwind frontend. People register, search upcoming events, book
-tickets and cancel their own bookings. Administrators manage events and seats.
+tickets and cancel their own bookings. Administrators manage events, seats and
+categories.
 
 ## Backend setup
 
@@ -31,10 +32,10 @@ Health check: <http://127.0.0.1:8000/api/health>. Interactive API docs: <http://
 .\.venv\Scripts\python -m app.seed_demo_events
 ```
 
-Adds 25 made-up upcoming events across all five categories, including free,
-nearly full and sold-out ones, with dates counted from the day it runs.
-Workshops, exhibitions, comedy and festivals are filed under `other`. An event
-whose code is already used is skipped, so running it again changes nothing.
+Adds 27 made-up events in eight categories, including free, nearly full and
+sold-out ones, with dates counted from the day it runs. Two are on that same
+day, and are left out if their time has already passed. An event whose code is
+already used is skipped, so running it again changes nothing.
 Nothing runs this command automatically; do not add it to a release or start step.
 
 ## Frontend setup
@@ -55,6 +56,10 @@ npm run build     # type check and production build in dist/
 |---|---|
 | ![Event list with free and sold-out events](docs/screenshots/events.png) | ![A confirmed booking](docs/screenshots/my-bookings.png) |
 
+| Confirming a booking |
+|---|
+| ![Window showing the event, its ID and code, tickets and total](docs/screenshots/confirm-booking.png) |
+
 | Administrator | Login error | Mobile |
 |---|---|---|
 | ![Administrator view with Add event](docs/screenshots/admin-events.png) | ![Login form naming an unknown email](docs/screenshots/login-unknown-email.png) | ![Event search on a phone](docs/screenshots/mobile-events.png) |
@@ -68,6 +73,7 @@ Every event and booking route needs a token; those marked *admin* need an admini
 | `POST /api/auth/register` | `email`, `password` (8-128) | 201, the user | 409 email taken, 422 invalid |
 | `POST /api/auth/login` | `email`, `password` | 200, token and user | 401 unknown email or incorrect password, 422 invalid |
 | `GET /api/events` | | 200, upcoming events, soonest first | |
+| `GET /api/events/categories` | | 200, categories of upcoming events | |
 | `GET /api/events/search` | query: `name`, `venue`, `category`, `date_from`, `date_to`, `min_price`, `max_price` | 200, matching upcoming events | 422 invalid filter or range |
 | `POST /api/events` (*admin*) | `code`, `name`, `venue`, `category`, `starts_at`, `price`, `seats_available` | 201, the event | 409 code in use, 422 invalid |
 | `PUT /api/events/{id}` (*admin*) | all of the above except `seats_available` | 200, the event | 404, 409, 422 |
@@ -83,7 +89,8 @@ token, 403 when an administrator is required.
 
 ### Event rules
 
-- `category` is one of `concert`, `conference`, `sports`, `theatre`, `other`.
+- `category` is any name of up to 30 characters that an administrator chooses,
+  stored in lowercase with single spaces.
 - `code` ignores case and surrounding spaces. A deleted event keeps its code.
 - `starts_at`, `date_from` and `date_to` are ISO 8601 with a time zone. Times are returned in UTC.
 - New or changed start times must be in the future, and no later than 2100.
@@ -100,6 +107,9 @@ token, 403 when an administrator is required.
 - Only the person who made a booking can cancel it, once, which returns its seats.
 - Seats change in the same transaction as the booking, using conditional
   updates, so simultaneous requests cannot oversell or return seats twice.
+
+Registering asks for the password twice and then opens the login form.
+Booking opens a confirmation window before anything is reserved.
 
 ## Tests
 
