@@ -24,11 +24,61 @@ async function enterTickets(user: ReturnType<typeof renderApp>, value: string) {
   if (value) await user.type(input, value);
 }
 
+type User = ReturnType<typeof renderApp>;
+
+async function press(user: User, name: string) {
+  await user.click((await card()).getByRole("button", { name }));
+}
+
+/** "Book" opens the confirmation window; this goes through with it. */
+async function book(user: User) {
+  await press(user, "Book");
+  await press(user, "Confirm booking");
+}
+
+async function dialog(name: string) {
+  return within(await (await card()).findByRole("dialog", { name }));
+}
+
+/** The value shown beside a label in the window. */
+function detail(window: Awaited<ReturnType<typeof dialog>>, label: string) {
+  return window.getByText(label).nextElementSibling?.textContent;
+}
+
 function bookingRequests(fetchMock: ReturnType<typeof fakeApi>) {
   return fetchMock.mock.calls.filter(([, init]) => init.method === "POST").map(([, init]) => JSON.parse(String(init.body)));
 }
 
-test("books the chosen number of tickets and shows the new seat count", async () => {
+test("shows what is about to be booked before booking anything", async () => {
+  const fetchMock = fakeApi({ "GET /api/events": listing() });
+  const user = renderApp();
+
+  await enterTickets(user, "2");
+  await press(user, "Book");
+
+  const window = await dialog("Confirm your booking");
+  expect(detail(window, "Event")).toBe("Rock Night");
+  expect(detail(window, "Event ID")).toBe("1");
+  expect(detail(window, "Event code")).toBe("ROCK1");
+  expect(detail(window, "Tickets")).toBe("2");
+  expect(detail(window, "Price per ticket")).toBe("₹499.50");
+  expect(detail(window, "Total amount")).toBe("₹999");
+  expect(bookingRequests(fetchMock)).toEqual([]);
+});
+
+test.each(["the Back button", "the Escape key"])("closes without booking by %s", async (way) => {
+  const fetchMock = fakeApi({ "GET /api/events": listing() });
+  const user = renderApp();
+  await press(user, "Book");
+
+  if (way === "the Back button") await press(user, "Back");
+  else await user.keyboard("{Escape}");
+
+  expect((await card()).queryByRole("dialog")).not.toBeInTheDocument();
+  expect(bookingRequests(fetchMock)).toEqual([]);
+});
+
+test("books after confirmation, gives the booking ID and shows the new seat count", async () => {
   let seats = 100;
   const fetchMock = fakeApi({
     "GET /api/events": () => listing({ seats_available: seats }),
@@ -40,11 +90,19 @@ test("books the chosen number of tickets and shows the new seat count", async ()
   const user = renderApp();
 
   await enterTickets(user, "2");
-  await user.click((await card()).getByRole("button", { name: "Book" }));
+  await book(user);
 
-  expect(await (await card()).findByRole("status")).toHaveTextContent("Booked 2 tickets for ₹999.");
+  const window = await dialog("Booking confirmed");
+  expect(detail(window, "Booking ID")).toBe("7");
+  expect(detail(window, "Event ID")).toBe("1");
+  expect(detail(window, "Total amount")).toBe("₹999");
   expect(await (await card()).findByText("98 seats left")).toBeInTheDocument();
   expect(bookingRequests(fetchMock)).toEqual([{ tickets: 2 }]);
+
+  await press(user, "Done");
+
+  expect((await card()).queryByRole("dialog")).not.toBeInTheDocument();
+  expect((await card()).getByRole("status")).toHaveTextContent("Booked 2 tickets for ₹999.");
 });
 
 test("books one ticket unless told otherwise", async () => {
@@ -54,10 +112,22 @@ test("books one ticket unless told otherwise", async () => {
   });
   const user = renderApp();
 
-  await user.click((await card()).getByRole("button", { name: "Book" }));
+  await book(user);
 
   expect(await (await card()).findByRole("status")).toHaveTextContent("Booked 1 ticket for ₹499.50.");
   expect(bookingRequests(fetchMock)).toEqual([{ tickets: 1 }]);
+});
+
+test("does not offer to confirm more tickets than are left", async () => {
+  const fetchMock = fakeApi({ "GET /api/events": listing({ seats_available: 3 }) });
+  const user = renderApp();
+
+  await enterTickets(user, "4");
+  await press(user, "Book");
+
+  expect((await card()).getByRole("alert")).toHaveTextContent("Only 3 seats are left.");
+  expect((await card()).queryByRole("dialog")).not.toBeInTheDocument();
+  expect(bookingRequests(fetchMock)).toEqual([]);
 });
 
 test.each(["", "0", "-1", "1.5", "two"])("does not send %j as a ticket count", async (value) => {
@@ -83,7 +153,7 @@ test("shows why the server refused and refreshes the seat count", async () => {
   const user = renderApp();
 
   await enterTickets(user, "5");
-  await user.click((await card()).getByRole("button", { name: "Book" }));
+  await book(user);
 
   expect(await (await card()).findByRole("alert")).toHaveTextContent("Only 1 seat is left.");
   expect(await (await card()).findByText("1 seat left")).toBeInTheDocument();
@@ -92,11 +162,13 @@ test("shows why the server refused and refreshes the seat count", async () => {
 test("cannot be pressed again while a booking is being sent", async () => {
   fakeApi({ "GET /api/events": listing(), [BOOK]: new Promise(() => {}) });
   const user = renderApp();
-  const button = (await card()).getByRole("button", { name: "Book" });
+  await press(user, "Book");
+  const confirm = (await card()).getByRole("button", { name: "Confirm booking" });
 
-  await user.click(button);
+  await user.click(confirm);
 
-  expect(button).toBeDisabled();
+  expect(confirm).toBeDisabled();
+  expect((await card()).getByRole("button", { name: "Back" })).toBeDisabled();
 });
 
 test("is disabled when the event is sold out", async () => {
@@ -122,4 +194,13 @@ test("becomes disabled when the event starts while the page is open", async () =
   expect(button).toBeEnabled();
 
   await waitFor(() => expect(button).toBeDisabled(), { timeout: 3000 });
+});
+
+test("cannot be confirmed once the event has started", async () => {
+  fakeApi({ "GET /api/events": listing({ starts_at: new Date(Date.now() + 2500).toISOString() }) });
+  const user = renderApp();
+  await press(user, "Book");
+  const confirm = (await card()).getByRole("button", { name: "Confirm booking" });
+
+  await waitFor(() => expect(confirm).toBeDisabled(), { timeout: 4000 });
 });

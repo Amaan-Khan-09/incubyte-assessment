@@ -30,6 +30,7 @@ test("is reached from the header and shows each booking", async () => {
 
   expect(screen.getByRole("heading", { name: "My bookings" })).toBeInTheDocument();
   const booking = await card();
+  expect(booking.getByText("Booking ID 7 · Event code ROCK1")).toBeInTheDocument();
   expect(booking.getByText("Town Hall")).toBeInTheDocument();
   expect(booking.getByText(/1 Jun,? 2030.*7:30/)).toBeInTheDocument();
   expect(booking.getByText("2 tickets")).toBeInTheDocument();
