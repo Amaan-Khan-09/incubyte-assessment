@@ -2,7 +2,6 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { fakeApi, renderApp, signedIn, userNamed } from "../test/app";
-import { fakeToken } from "../test/tokens";
 
 async function submit(user: ReturnType<typeof renderApp>, email: string, password: string, confirmation = password) {
   if (email) await user.type(screen.getByLabelText("Email"), email);

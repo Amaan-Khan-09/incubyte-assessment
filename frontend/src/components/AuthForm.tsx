@@ -9,21 +9,25 @@ interface AuthFormProps {
   passwordAutoComplete: "current-password" | "new-password";
   passwordHint?: string;
   notice?: string;
+  initialEmail?: string;
+  /** Ask for the password a second time. */
+  confirmPassword?: boolean;
   /** Return a message to block submission, or null to allow it. */
-  validate: (email: string, password: string) => string | null;
+  validate: (email: string, password: string, confirmation: string) => string | null;
   onSubmit: (email: string, password: string) => Promise<void>;
   footer: ReactNode;
 }
 
 export function AuthForm(props: AuthFormProps) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(props.initialEmail ?? "");
   const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const problem = props.validate(email.trim(), password);
+    const problem = props.validate(email.trim(), password, confirmation);
     setError(problem);
     if (problem) return;
 
@@ -54,6 +58,15 @@ export function AuthForm(props: AuthFormProps) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        {props.confirmPassword && (
+          <Field
+            label="Confirm password"
+            type="password"
+            autoComplete="new-password"
+            value={confirmation}
+            onChange={(e) => setConfirmation(e.target.value)}
+          />
+        )}
         {error && (
           <p role="alert" className="rounded-lg border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">
             {error}
@@ -75,7 +88,7 @@ export function AuthForm(props: AuthFormProps) {
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string };
 
 function Field({ label, hint, ...input }: FieldProps) {
-  const id = label.toLowerCase();
+  const id = label.toLowerCase().replaceAll(" ", "-");
   return (
     <div>
       <label htmlFor={id} className="block text-[.68rem] font-bold uppercase tracking-[.16em] text-muted">
