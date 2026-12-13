@@ -35,13 +35,13 @@ describe("logging in", () => {
     });
   });
 
-  it("shows why a login failed and stays on the form", async () => {
-    fakeApi({ [loginRoute]: { status: 401, body: { detail: "Incorrect email or password." } } });
+  it.each(["No account linked to this email.", "Incorrect password."])("shows %j and stays on the form", async (detail) => {
+    fakeApi({ [loginRoute]: { status: 401, body: { detail } } });
     const user = renderApp("/login");
 
     await submitCredentials(user, "wrong password");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Incorrect email or password.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(detail);
     expect(screen.getByLabelText("Email")).toHaveValue("asha@example.com");
     expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
   });

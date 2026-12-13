@@ -13,7 +13,7 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    """No format rules here, so a failed login reveals nothing about accounts."""
+    """No format rules here: whether an account matches decides the outcome."""
 
     # PostgreSQL cannot store or compare the NUL character.
     email: str = Field(max_length=320, pattern=r"^[^\x00]*$")
