@@ -25,6 +25,18 @@ $pg = 'C:\Program Files\PostgreSQL\17\bin'
 
 Health check: <http://127.0.0.1:8000/api/health>. Interactive API docs: <http://127.0.0.1:8000/docs>.
 
+### Demo events (optional)
+
+```powershell
+.\.venv\Scripts\python -m app.seed_demo_events
+```
+
+Adds 25 made-up upcoming events across all five categories, including free,
+nearly full and sold-out ones, with dates counted from the day it runs.
+Workshops, exhibitions, comedy and festivals are filed under `other`. An event
+whose code is already used is skipped, so running it again changes nothing.
+Nothing runs this command automatically; do not add it to a release or start step.
+
 ## Frontend setup
 
 Requires Node.js 22.22 or later. Start the backend first, then from `frontend/`:
@@ -37,6 +49,16 @@ npm run coverage  # tests with a coverage report
 npm run build     # type check and production build in dist/
 ```
 
+## Screenshots
+
+| Upcoming events | My bookings |
+|---|---|
+| ![Event list with free and sold-out events](docs/screenshots/events.png) | ![A confirmed booking](docs/screenshots/my-bookings.png) |
+
+| Administrator | Login error | Mobile |
+|---|---|---|
+| ![Administrator view with Add event](docs/screenshots/admin-events.png) | ![Login form naming an unknown email](docs/screenshots/login-unknown-email.png) | ![Event search on a phone](docs/screenshots/mobile-events.png) |
+
 ## API
 
 Every event and booking route needs a token; those marked *admin* need an administrator.
@@ -44,7 +66,7 @@ Every event and booking route needs a token; those marked *admin* need an admini
 | Method and path | Body | Success | Errors |
 |---|---|---|---|
 | `POST /api/auth/register` | `email`, `password` (8-128) | 201, the user | 409 email taken, 422 invalid |
-| `POST /api/auth/login` | `email`, `password` | 200, token and user | 401 wrong details, 422 invalid |
+| `POST /api/auth/login` | `email`, `password` | 200, token and user | 401 unknown email or incorrect password, 422 invalid |
 | `GET /api/events` | | 200, upcoming events, soonest first | |
 | `GET /api/events/search` | query: `name`, `venue`, `category`, `date_from`, `date_to`, `min_price`, `max_price` | 200, matching upcoming events | 422 invalid filter or range |
 | `POST /api/events` (*admin*) | `code`, `name`, `venue`, `category`, `starts_at`, `price`, `seats_available` | 201, the event | 409 code in use, 422 invalid |
