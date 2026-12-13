@@ -27,8 +27,8 @@ def test_database_refuses_a_repeated_code(db_session):
 
 @pytest.mark.parametrize(
     "bad_value",
-    [{"seats_available": -1}, {"price_paise": -1}, {"category": "circus"}],
-    ids=["negative-seats", "negative-price", "unknown-category"],
+    [{"seats_available": -1}, {"price_paise": -1}, {"category": ""}],
+    ids=["negative-seats", "negative-price", "blank-category"],
 )
 def test_database_refuses_impossible_values(db_session, bad_value):
     with pytest.raises(IntegrityError):

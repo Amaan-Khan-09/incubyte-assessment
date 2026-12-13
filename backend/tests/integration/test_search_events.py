@@ -86,7 +86,7 @@ def test_rejects_a_backwards_range(client, member, params, message):
 @pytest.mark.parametrize(
     "params",
     [
-        {"category": "circus"},
+        {"category": "x" * 31},
         {"date_from": "2030-01-01T10:00:00"},
         {"date_to": "tomorrow"},
         {"min_price": "-1"},

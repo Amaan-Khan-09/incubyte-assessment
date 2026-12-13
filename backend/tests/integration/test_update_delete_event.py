@@ -32,7 +32,7 @@ def test_an_admin_replaces_the_details_but_not_the_seats(client, admin, store_ev
 
 @pytest.mark.parametrize(
     "body",
-    [details() | {"seats_available": 5}, {"name": "Only a name"}, details(category="circus")],
+    [details() | {"seats_available": 5}, {"name": "Only a name"}, details(category="   ")],
     ids=["seats", "partial", "bad-category"],
 )
 def test_rejects_seat_changes_partial_and_invalid_bodies(client, admin, store_event, db_session, body):

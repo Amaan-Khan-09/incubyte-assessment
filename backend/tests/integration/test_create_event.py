@@ -88,7 +88,7 @@ def test_an_event_cannot_be_created_in_the_past(client, admin, db_session):
         {"name": "x" * 201},
         {"name": "Rock\x00Night"},
         {"venue": " "},
-        {"category": "circus"},
+        {"category": "x" * 31},
         {"starts_at": "2030-06-01T19:30:00"},
         {"starts_at": "soon"},
         {"price": -1},
