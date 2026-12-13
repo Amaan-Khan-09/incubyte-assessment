@@ -43,6 +43,10 @@ class EventRepository:
             query = query.with_for_update()
         return self._session.scalar(query)
 
+    def codes_in_use(self, codes: list[str]) -> set[str]:
+        """Which of these codes belong to an event, deleted ones included."""
+        return set(self._session.scalars(select(Event.code).where(Event.code.in_(codes))))
+
     def add_seats(self, event_id: int, seats: int, limit: int, now: datetime) -> Event | None:
         """Increase seats in one statement, so concurrent changes cannot be lost.
 
