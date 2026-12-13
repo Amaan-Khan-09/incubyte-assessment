@@ -18,7 +18,7 @@ export function AuthLayout() {
           </h1>
           <p className="mt-8 max-w-md text-base leading-relaxed text-paper/70 sm:text-lg">Find your next unforgettable experience. Discover events, reserve your place, and let the night unfold.</p>
         </div>
-        <div className="relative flex items-center gap-4 border-t border-paper/15 pt-5 text-xs uppercase tracking-[.2em] text-paper/60">
+        <div className="relative flex flex-wrap items-center gap-2 border-t border-paper/15 pt-5 text-xs uppercase tracking-[.1em] text-paper/60 sm:gap-4 sm:tracking-[.2em]">
           <span>Discover</span><span className="text-accent">/</span><span>Book</span><span className="text-accent">/</span><span>Experience</span>
         </div>
       </section>

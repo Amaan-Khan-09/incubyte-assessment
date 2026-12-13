@@ -3,7 +3,7 @@
 import type { ButtonHTMLAttributes } from "react";
 
 const base =
-  "cursor-pointer rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[.12em] transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+  "cursor-pointer wrap-normal rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[.12em] transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants = {
   primary: "bg-accent text-ink shadow-[0_8px_28px_rgba(223,183,126,0.14)] hover:-translate-y-0.5 hover:bg-[#efc995]",

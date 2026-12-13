@@ -33,23 +33,23 @@ export function BookingCard({ booking, onChanged }: BookingCardProps) {
   }
 
   return (
-    <article aria-labelledby={titleId} className="glass-panel rounded-[1.75rem] border border-line p-6 sm:p-7">
+    <article aria-labelledby={titleId} className="glass-panel wrap-anywhere rounded-[1.75rem] border border-line p-6 sm:p-7">
       <div className="flex items-start justify-between gap-3">
-        <h2 id={titleId} className="min-w-0 break-words font-display text-3xl tracking-tight">
+        <h2 id={titleId} className="min-w-0 font-display text-3xl tracking-tight">
           {booking.event.name}
         </h2>
         <span
-          className={`rounded-full border px-3 py-1 text-xs font-bold uppercase ${cancelled ? "border-danger/60 text-danger" : "border-accent/60 text-accent"}`}
+          className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold uppercase ${cancelled ? "border-danger/60 text-danger" : "border-accent/60 text-accent"}`}
         >
           {cancelled ? "Cancelled" : "Confirmed"}
         </span>
       </div>
       <p className="mt-2 text-xs font-semibold text-accent">{`Booking ID ${booking.id} · Event code ${booking.event.code}`}</p>
       <p className="mt-3 text-sm font-semibold">{formatWhen(booking.event.starts_at)}</p>
-      <p className="break-words text-sm text-muted">{booking.event.venue}</p>
-      <div className="mt-6 flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-5">
+      <p className="text-sm text-muted">{booking.event.venue}</p>
+      <div className="mt-6 flex flex-wrap items-baseline justify-between gap-3 border-t border-dashed border-line pt-5">
         <p className="font-semibold">{formatTickets(booking.tickets)}</p>
-        <p className="font-display text-3xl">{formatPrice(booking.total_price)}</p>
+        <p className="whitespace-nowrap font-display text-3xl">{formatPrice(booking.total_price)}</p>
       </div>
       <p className="mt-1 text-xs text-muted">Booked on {formatWhen(booking.booked_at)}</p>
 

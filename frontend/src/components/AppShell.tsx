@@ -5,7 +5,7 @@ import { NavLink, Outlet } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 
 function navStyle({ isActive }: { isActive: boolean }) {
-  return `rounded-full px-4 py-2 text-xs font-semibold tracking-[.08em] transition ${isActive ? "bg-paper text-ink" : "text-muted hover:bg-paper/10 hover:text-paper"}`;
+  return `whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-semibold transition sm:px-4 sm:tracking-[.08em] ${isActive ? "bg-paper text-ink" : "text-muted hover:bg-paper/10 hover:text-paper"}`;
 }
 
 export function AppShell() {
@@ -13,8 +13,8 @@ export function AppShell() {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-paper/10 bg-ink/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-4 px-6 py-4 lg:px-12">
-          <p className="font-display text-3xl italic tracking-tight text-paper">encore<span className="text-accent">.</span></p>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-3 px-4 py-4 sm:gap-x-8 sm:px-6 lg:px-12">
+          <p className="font-display text-2xl italic tracking-tight text-paper sm:text-3xl">encore<span className="text-accent">.</span></p>
           <nav className="mr-auto flex items-center gap-1" aria-label="Main navigation">
             <NavLink to="/" end className={navStyle}>
               Events
@@ -23,15 +23,15 @@ export function AppShell() {
               My bookings
             </NavLink>
           </nav>
-          <div className="flex min-w-0 items-center gap-3 text-xs">
+          <div className="ml-auto flex min-w-0 items-center gap-3 text-xs sm:ml-0">
             <span className="hidden max-w-[12rem] truncate text-muted sm:inline">{user?.email}</span>
             {user?.role === "admin" && (
-              <span className="rounded-full border border-accent/50 px-3 py-1 text-[.65rem] font-bold uppercase tracking-[.14em] text-accent">Admin</span>
+              <span className="hidden rounded-full border border-accent/50 px-3 py-1 sm:inline text-[.65rem] font-bold uppercase tracking-[.14em] text-accent">Admin</span>
             )}
             <button
               type="button"
               onClick={logout}
-              className="cursor-pointer rounded-full border border-line px-4 py-2 font-semibold transition hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+              className="cursor-pointer whitespace-nowrap rounded-full border border-line px-3 py-2 font-semibold sm:px-4 transition hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
             >
               Log out
             </button>
