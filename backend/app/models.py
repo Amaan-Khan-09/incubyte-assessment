@@ -10,7 +10,7 @@ from app.database import Base
 ROLE_USER = "user"
 ROLE_ADMIN = "admin"
 
-CATEGORIES = ("concert", "conference", "sports", "theatre", "other")
+CATEGORY_MAX_LENGTH = 30
 
 BOOKING_CONFIRMED = "confirmed"
 BOOKING_CANCELLED = "cancelled"
@@ -38,7 +38,7 @@ class Event(Base):
 
     __tablename__ = "events"
     __table_args__ = (
-        CheckConstraint(f"category IN {CATEGORIES}", name="category"),
+        CheckConstraint("trim(category) <> ''", name="category"),
         CheckConstraint("price_paise >= 0", name="price_paise"),
         CheckConstraint("seats_available >= 0", name="seats_available"),
     )
@@ -47,7 +47,7 @@ class Event(Base):
     code: Mapped[str] = mapped_column(String(32), unique=True)
     name: Mapped[str] = mapped_column(String(200))
     venue: Mapped[str] = mapped_column(String(200))
-    category: Mapped[str] = mapped_column(String(20))
+    category: Mapped[str] = mapped_column(String(CATEGORY_MAX_LENGTH))
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     price_paise: Mapped[int] = mapped_column(BigInteger)
     seats_available: Mapped[int]

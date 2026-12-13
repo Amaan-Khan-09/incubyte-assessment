@@ -93,6 +93,9 @@ class EventService:
         self._session.commit()
         return event
 
+    def categories(self) -> list[str]:
+        return self._events.upcoming_categories(datetime.now(UTC))
+
     def upcoming(self, filters: EventSearch | None = None) -> list[Event]:
         """Events not yet started, optionally filtered."""
         if filters:

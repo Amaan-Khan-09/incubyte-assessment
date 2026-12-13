@@ -43,6 +43,16 @@ class EventRepository:
             query = query.with_for_update()
         return self._session.scalar(query)
 
+    def upcoming_categories(self, now: datetime) -> list[str]:
+        """The categories of events that have not started at `now`, A to Z."""
+        query = (
+            select(Event.category)
+            .where(Event.deleted_at.is_(None), Event.starts_at > now)
+            .distinct()
+            .order_by(Event.category)
+        )
+        return list(self._session.scalars(query))
+
     def codes_in_use(self, codes: list[str]) -> set[str]:
         """Which of these codes belong to an event, deleted ones included."""
         return set(self._session.scalars(select(Event.code).where(Event.code.in_(codes))))

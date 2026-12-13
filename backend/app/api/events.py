@@ -28,6 +28,11 @@ def search_events(filters: Annotated[EventSearch, Query()], _: CurrentUser, even
     return [EventResponse.of(event) for event in events.upcoming(filters)]
 
 
+@router.get("/categories", response_model=list[str])
+def list_categories(_: CurrentUser, events: EventServiceDependency):
+    return events.categories()
+
+
 @router.put("/{event_id}", response_model=EventResponse)
 def update_event(event_id: EventId, body: EventDetails, _: AdminUser, events: EventServiceDependency):
     return EventResponse.of(events.update(event_id, body))

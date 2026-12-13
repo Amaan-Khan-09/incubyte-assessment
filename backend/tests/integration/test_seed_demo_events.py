@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import pytest
 from sqlalchemy import func, select
 
-from app.models import CATEGORIES, Event
+from app.models import Event
 from app.seed_demo_events import main, seed_demo_events
 
 TODAY = date.today()
@@ -29,7 +29,7 @@ def seeded(db_session) -> list[Event]:
 
 def test_seeds_at_least_twenty_events_in_every_category(seeded):
     assert len(seeded) >= 20
-    assert {event.category for event in seeded} == set(CATEGORIES)
+    assert {event.category for event in seeded} == {"concert", "conference", "sports", "theatre", "other"}
 
 
 def test_extra_kinds_of_event_are_filed_under_other(seeded):

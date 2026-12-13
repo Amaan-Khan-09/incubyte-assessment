@@ -2,11 +2,11 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
-from app.models import CATEGORIES, Event
+from app.models import CATEGORY_MAX_LENGTH, Event
 
 MAX_SEATS = 1_000_000
 MAX_PRICE_RUPEES = 10_000_000
@@ -20,7 +20,14 @@ EventCode = Annotated[
     str, StringConstraints(strip_whitespace=True, to_upper=True, min_length=1, max_length=32, pattern=NO_NUL)
 ]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200, pattern=NO_NUL)]
-Category = Literal[CATEGORIES]
+# Any short name, written one way so that "Comedy " and "comedy" are the same.
+Category = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, to_lower=True, min_length=1, max_length=CATEGORY_MAX_LENGTH, pattern=NO_NUL
+    ),
+    AfterValidator(lambda value: " ".join(value.split())),
+]
 Price = Annotated[Decimal, Field(ge=0, le=MAX_PRICE_RUPEES, decimal_places=2)]
 
 
