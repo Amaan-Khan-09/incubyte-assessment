@@ -29,7 +29,7 @@ export function EventCard({ event, booking, actions }: EventCardProps) {
           <p className="mt-1 break-words text-sm text-muted">{event.venue}</p>
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-dashed border-line p-6 sm:flex-col sm:justify-center sm:border-l sm:border-t-0">
-          <div><p className="eyebrow mb-2">From</p><p className="font-display text-3xl">{formatPrice(event.price)}</p></div>
+          <div><p className="eyebrow mb-2">Price</p><p className="font-display text-3xl">{formatPrice(event.price)}</p></div>
           <p className={`text-sm font-semibold ${event.seats_available === 0 ? "text-danger" : "text-muted"}`}>
             {formatSeats(event.seats_available)}
           </p>
