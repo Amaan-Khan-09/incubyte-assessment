@@ -120,6 +120,46 @@ Booking opens a confirmation window before anything is reserved.
 Database tests use `TEST_DATABASE_URL` and empty its tables.
 The latest full run is in the [test report](docs/TEST_REPORT.md).
 
+## My AI Usage
+
+### Tool
+
+Claude Sonnet 5.5 with high reasoning effort, used through Claude Code in VS Code.
+The saved session history is in [`prompts/`](prompts/).
+
+### How I used it
+
+- **Planning:** turning the assessment into stages, and laying out the choices for
+  stack, data rules and design. I made the decisions, such as FastAPI with
+  PostgreSQL, how deletion treats bookings, closing started events to changes,
+  separate login error messages, admin-named categories and the booking
+  confirmation window.
+- **Test-driven development:** Claude wrote the failing tests first and then the
+  code to pass them, committing each step with a co-author line.
+- **Debugging:** finding and fixing problems such as a crash on a NUL character in
+  the login email, a crash on dates near the year 9999, and a database URL broken
+  by a special character in the password.
+- **Checking:** running the suites, driving the app in a headless browser and
+  checking the assessment's requirements from a clean clone.
+- **Documentation:** drafting this README, the screenshots and the test report.
+
+My part was to direct the work, review the tests and code, try the application and
+accept or change what was built, one stage at a time.
+
+### Reflection
+
+Claude did most of the typing, which let me spend my time on behaviour: what
+should happen when two people take the last seat, or when an event has already
+started. Writing the tests first made that practical, because I could read them as
+a list of rules and question them before trusting the code.
+
+It still needed watching. Some early test expectations were wrong and were
+corrected along the way, a few test runs failed for reasons unrelated to the code
+and had to be redone, and one error message exposed part of my database password
+in the chat. Stopping after each stage to review is what kept problems like these
+small. I would work this way again, while keeping decisions and acceptance for
+myself and keeping credentials away from anything that gets logged.
+
 ## Hosting
 
 Set `DATABASE_URL` and `JWT_SECRET` in the platform's environment, then:
